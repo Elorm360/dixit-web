@@ -14,9 +14,10 @@ const IMAGE_PATH = /^[a-z-]+\/[0-9a-f-]{36}\.(jpe?g|png|webp|avif)$/;
 function refreshSite(...collections: string[]) {
   updateTag(PIECES_TAG);
   revalidatePath("/", "layout");
-  revalidatePath("/collections/[slug]", "page");
-  revalidatePath("/collections/[slug]/[piece]", "page");
-  for (const c of collections) revalidatePath(`/collections/${c}`);
+  revalidatePath("/explore", "page");
+  revalidatePath("/explore/[slug]", "page");
+  revalidatePath("/explore/[slug]/[piece]", "page");
+  for (const c of collections) revalidatePath(`/explore/${c}`);
 }
 
 export async function savePiece(id: string | null, _prev: PieceFormState, formData: FormData): Promise<PieceFormState> {

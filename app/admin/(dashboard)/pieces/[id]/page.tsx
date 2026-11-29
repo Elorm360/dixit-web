@@ -25,7 +25,7 @@ export default async function EditPiecePage({ params }: { params: Promise<{ id: 
           title={piece.name}
           actions={
             <>
-              {piece.published && <Link href={`/collections/${piece.collection}/${piece.slug}`} target="_blank" className={adminButtonOutline}>View on site ↗</Link>}
+              {piece.published && <Link href={`/explore/${piece.collection}/${piece.slug}`} target="_blank" className={adminButtonOutline}>View on site ↗</Link>}
               <DeleteButton action={deletePiece.bind(null, piece.id)} />
             </>
           }

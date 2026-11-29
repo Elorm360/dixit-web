@@ -14,11 +14,10 @@ export default async function JournalPage() {
   const posts = await getJournalPosts();
   return (
     <main>
-      <section className="bg-kd-black py-24 text-kd-white md:py-36">
+      <section className="bg-kd-black py-16 text-kd-white md:py-24">
         <Container>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold">The DIXIT Journal</p>
-          <h1 className="font-display mt-8 max-w-5xl text-[clamp(3.5rem,10vw,9rem)] font-medium leading-[0.85] tracking-[-0.045em]">Ideas in <span className="block italic text-kd-gold">good form.</span></h1>
-          <p className="mt-10 max-w-2xl text-base leading-8 text-white/60 md:text-lg">Stories, perspectives, and observations on personal style, design, craft, and the culture around what we wear.</p>
+          <h1 className="font-display mt-5 text-[clamp(3.5rem,9vw,7.5rem)] font-medium leading-[0.85] tracking-[-0.04em]">Journal</h1>
         </Container>
       </section>
       <section className="bg-kd-cream py-20 text-kd-black md:py-28">
@@ -45,7 +44,7 @@ export default async function JournalPage() {
           <Container className="max-w-4xl text-center">
             <h2 className="font-display text-5xl font-medium leading-none md:text-7xl">The first stories are <span className="italic text-kd-gold-dark">being prepared.</span></h2>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button href="/collections">Explore collections</Button>
+              <Button href="/explore">Explore</Button>
               <Button href="/consultation" variant="outline">Contact DIXIT</Button>
             </div>
           </Container>

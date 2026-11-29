@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BarList, ChartCard, ColumnChart, DataTable, StatTile } from "@/components/admin/charts";
 import { PageHeader } from "@/components/admin/ui";
-import { collectionCategories } from "@/data/collections";
+import { categoryLabel, collectionCategories } from "@/data/collections";
 import { requireStaff } from "@/lib/admin";
 import { type InsightRow, PERIODS, buildInsights, periodRange } from "@/lib/insights";
 
@@ -38,7 +38,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   );
   const live = (pieces.data ?? []).filter((p) => p.published);
   const byCollection = collectionCategories
-    .map((c) => ({ label: c.name, value: live.filter((p) => p.collection === c.slug).length }))
+    .map((c) => ({ label: categoryLabel(c), value: live.filter((p) => p.collection === c.slug).length }))
     .sort((a, b) => b.value - a.value);
   const pct = (n: number | null) => (n == null ? "—" : `${Math.round(n * 100)}%`);
   const failed = current.error || previous.error;

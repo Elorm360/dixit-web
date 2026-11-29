@@ -143,7 +143,7 @@ export function whatsappHref(number: string, message?: string) {
 
 export function getNavigation(hasJournal: boolean) {
   return [
-    { label: "Collections", href: "/collections" },
+    { label: "Explore", href: "/explore" },
     { label: "Bespoke", href: "/bespoke" },
     { label: "The House", href: "/our-story" },
     ...(hasJournal ? [{ label: "Journal", href: "/journal" }] : []),

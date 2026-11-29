@@ -1,13 +1,13 @@
 /**
  * Piece details and pricing.
  *
- * Photos are picked up automatically from public/collections/<collection>/.
+ * Photos are picked up automatically from public/photos/<category>/.
  * A photo with no entry here still appears, named from its filename and
  * marked "Price on request".
  *
  * To name and price a piece, add an entry keyed by "<collection>/<filename>":
  *
- *   "menswear/gold-textured-jacket.jpg": {
+ *   "casual/gold-textured-jacket.jpg": {
  *     name: "Gold Textured Jacket",
  *     description: "Hand-finished textured jacket with a mandarin collar.",
  *     details: ["Textured cotton blend", "Made to measure available"],
@@ -25,5 +25,5 @@ export type PieceInfo = {
 };
 
 export const pieces: Record<string, PieceInfo> = {
-  // "menswear/gold-textured-jacket.jpg": { name: "Gold Textured Jacket", price: null },
+  // "casual/gold-textured-jacket.jpg": { name: "Gold Textured Jacket", price: null },
 };

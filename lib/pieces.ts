@@ -27,9 +27,9 @@ export function storageUrl(objectPath: string) {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "")}/storage/v1/object/public/pieces/${objectPath}`;
 }
 
-/** Pieces from photos dropped into public/collections/<collection>/. */
+/** Pieces from photos dropped into public/photos/<category>/. */
 export function getFolderPieces(collection: string): Piece[] {
-  const dir = path.join(process.cwd(), "public", "collections", collection);
+  const dir = path.join(process.cwd(), "public", "photos", collection);
   if (!fs.existsSync(dir)) return [];
 
   const files = fs.readdirSync(dir).filter((f) => IMAGE_EXT.test(f)).sort();
@@ -53,7 +53,7 @@ export function getFolderPieces(collection: string): Piece[] {
       description: info.description,
       details: info.details ?? [],
       price: info.price ?? null,
-      images: images.map((f) => `/collections/${collection}/${f}`),
+      images: images.map((f) => `/photos/${collection}/${f}`),
     };
   });
 }

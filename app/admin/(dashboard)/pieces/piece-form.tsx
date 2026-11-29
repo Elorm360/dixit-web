@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { adminButtonOutline, adminButtonPrimary } from "@/components/admin/ui";
-import { collectionCategories } from "@/data/collections";
+import { categoryLabel, collectionCategories } from "@/data/collections";
 import { createClient } from "@/lib/supabase/client";
 import { savePiece } from "./actions";
 
@@ -117,7 +117,7 @@ export function PieceForm({ piece, storageBase, currencySymbol }: { piece: Piece
         <label className="block">
           <span className="kd-label">Collection</span>
           <select name="collection" value={collection} onChange={(e) => setCollection(e.target.value)} className="kd-input" required>
-            {collectionCategories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            {collectionCategories.map((c) => <option key={c.slug} value={c.slug}>{categoryLabel(c)}</option>)}
           </select>
         </label>
         <label className="block">
