@@ -14,7 +14,7 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | WhatsApp, email, phone, Instagram, address, hours | `config/site.ts` → `contact` |
 | Currency, bespoke "from" price, bespoke timing | `config/site.ts` → `pricing` |
-| Collection photos | drop into `public/collections/<collection>/` (see `public/collections/README.md`) |
+| Catalogue photos | drop into `public/photos/<category>/` (see `public/photos/README.md`) — or upload in the dashboard |
 | Piece names, descriptions, prices | `data/pieces.ts` |
 | Founder story and photo | `data/founder.ts` (+ photo in `public/founder/`) |
 | Journal posts | `data/journal.ts` |

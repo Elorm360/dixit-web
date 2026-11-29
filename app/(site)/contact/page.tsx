@@ -19,18 +19,17 @@ export default async function ContactPage() {
 
   return (
     <main>
-      <section className="bg-kd-black py-24 text-kd-white md:py-36">
+      <section className="bg-kd-black py-16 text-kd-white md:py-24">
         <Container>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold">Contact DIXIT</p>
-          <h1 className="font-display mt-8 max-w-5xl text-[clamp(3.5rem,10vw,9rem)] font-medium leading-[0.85] tracking-[-0.045em]">Let’s start <span className="block italic text-kd-gold">a conversation.</span></h1>
-          <p className="mt-10 max-w-2xl text-base leading-8 text-white/60 md:text-lg">For bespoke requests, collection enquiries or styling, reach us directly or send a detailed enquiry and the DIXIT team will take it from there.</p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <h1 className="font-display mt-5 text-[clamp(3.5rem,9vw,7.5rem)] font-medium leading-[0.85] tracking-[-0.04em]">Let’s <span className="italic text-kd-gold">talk.</span></h1>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button href="/consultation">Send an enquiry</Button>
             {whatsapp && <Button href={whatsapp} variant="outline">Chat on WhatsApp</Button>}
           </div>
         </Container>
       </section>
-      <section className="bg-kd-cream py-20 text-kd-black md:py-28">
+      <section className="bg-kd-cream py-14 text-kd-black md:py-20">
         <Container className="grid gap-12 md:grid-cols-2">
           <div>
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold-dark">The Atelier</p>

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { adminButtonOutline, adminButtonPrimary } from "@/components/admin/ui";
-import { collectionCategories } from "@/data/collections";
+import { categoryLabel, collectionCategories } from "@/data/collections";
 import { createClient } from "@/lib/supabase/client";
 import { createDraftPieces } from "../actions";
 
@@ -158,7 +158,7 @@ export function BulkUploader({ initialCollection }: { initialCollection: string 
         <label className="block">
           <span className="kd-label">Add to collection</span>
           <select value={collection} onChange={(e) => setCollection(e.target.value)} disabled={busy} className="kd-input">
-            {collectionCategories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            {collectionCategories.map((c) => <option key={c.slug} value={c.slug}>{categoryLabel(c)}</option>)}
           </select>
         </label>
         <p className="text-sm text-kd-gray">

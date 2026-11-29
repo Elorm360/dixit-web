@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHeader, Panel, adminButtonOutline, adminButtonPrimary } from "@/components/admin/ui";
 import { formatPrice } from "@/config/site";
-import { collectionCategories } from "@/data/collections";
+import { categoryLabel, collectionCategories } from "@/data/collections";
 import { requireStaff } from "@/lib/admin";
 import { getFolderPieces, storageUrl } from "@/lib/pieces";
 import { PieceBoard, type BoardPiece } from "./piece-board";
@@ -81,18 +81,18 @@ export default async function PiecesPage({ searchParams }: { searchParams: Promi
             <Panel key={c.slug}>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-kd-black/10 px-6 py-4">
                 <div className="flex items-baseline gap-3">
-                  <h2 className="font-display text-2xl">{c.name}</h2>
+                  <h2 className="font-display text-2xl">{categoryLabel(c)}</h2>
                   <span className="text-xs text-kd-gray">{pieces.filter((p) => p.published).length} live · {pieces.length + folder.length} total</span>
                 </div>
                 <div className="flex gap-4">
                   <Link href={`/admin/pieces/bulk?collection=${c.slug}`} className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-kd-gray hover:text-kd-black">+ Photos</Link>
-                  <Link href={`/collections/${c.slug}`} target="_blank" className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-kd-gold-dark">View on site ↗</Link>
+                  <Link href={`/explore/${c.slug}`} target="_blank" className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-kd-gold-dark">View on site ↗</Link>
                 </div>
               </div>
               {pieces.length === 0 && folder.length === 0 ? (
                 <Link href={`/admin/pieces/bulk?collection=${c.slug}`} className="m-6 flex flex-col items-center justify-center border-2 border-dashed border-kd-black/15 px-6 py-10 text-center transition-colors hover:border-kd-gold-dark hover:bg-kd-cream">
                   <span className="font-display text-xl">No pieces yet</span>
-                  <span className="mt-1 text-xs text-kd-gray">Upload photos to start the {c.name} collection</span>
+                  <span className="mt-1 text-xs text-kd-gray">Upload photos to start {categoryLabel(c)}</span>
                 </Link>
               ) : (
                 <>

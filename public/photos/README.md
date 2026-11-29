@@ -3,7 +3,8 @@
 Each folder is one collection:
 
 ```
-womenswear/   menswear/   signature/   bespoke/   ready-to-wear/   occasion-wear/
+kaftans/   casual/   suits/   gym-wear/      (Menswear)
+womenswear/   accessories/                    (show “Coming soon” until they have photos)
 ```
 
 **Drop a photo into a folder and it appears on that collection's page on the next deploy.**
@@ -12,7 +13,7 @@ No code changes needed.
 ## Naming
 
 - The filename becomes the piece name and web address:
-  `gold-textured-jacket.jpg` → **Gold Textured Jacket** at `/collections/menswear/gold-textured-jacket`
+  `gold-textured-jacket.jpg` → **Gold Textured Jacket** at `/explore/casual/gold-textured-jacket`
 - Use lowercase and hyphens, no spaces.
 - **Extra angles of the same piece:** add `--2`, `--3`…
   `gold-textured-jacket--2.jpg`, `gold-textured-jacket--3.jpg`
@@ -30,7 +31,7 @@ No code changes needed.
 Optional. Edit `data/pieces.ts`:
 
 ```ts
-"menswear/gold-textured-jacket.jpg": {
+"casual/gold-textured-jacket.jpg": {
   name: "The Accra Jacket",
   description: "Hand-finished textured jacket with a mandarin collar.",
   details: ["Textured cotton blend", "Made to measure"],
