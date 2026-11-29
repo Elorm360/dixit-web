@@ -3,20 +3,21 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/shop/product-grid";
+import { Marquee } from "@/components/ui/marquee";
+import { Reveal } from "@/components/ui/reveal";
 import { categoriesIn, categoryHref, collectionGroups } from "@/data/collections";
-import { getSiteContent, getTestimonials, whatsappHref } from "@/lib/content";
+import { getSiteContent, getTestimonials } from "@/lib/content";
 import { getFeaturedPieces, getPieces } from "@/lib/pieces";
 
 export default async function Home() {
   const menswear = categoriesIn("menswear");
-  const [featured, { homepage, contact }, testimonials, categoryPieces, otherCounts] = await Promise.all([
+  const [featured, { homepage }, testimonials, categoryPieces, otherCounts] = await Promise.all([
     getFeaturedPieces(8),
     getSiteContent(),
     getTestimonials(),
     Promise.all(menswear.map((c) => getPieces(c.slug))),
     Promise.all(collectionGroups.filter((g) => g.slug !== "menswear").map(async (g) => ({ ...g, count: (await Promise.all(categoriesIn(g.slug).map((c) => getPieces(c.slug)))).flat().length }))),
   ]);
-  const whatsapp = whatsappHref(contact.whatsapp, "Hello DIXIT, I'd like to place an order.");
 
   return (
     <main>
@@ -35,11 +36,13 @@ export default async function Home() {
             {homepage.intro && <p className="mt-6 max-w-md text-sm leading-7 text-white/80 md:text-base">{homepage.intro}</p>}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button href="/explore">Explore</Button>
-              {whatsapp && <Button href={whatsapp} variant="outline">Order on WhatsApp</Button>}
+              <Button href="/our-story" variant="outline">Discover DIXIT</Button>
             </div>
           </div>
         </Container>
       </section>
+
+      <Marquee words={[...menswear.map((c) => c.name), "Made to measure", "Accra"]} speed={45} />
 
       <section className="bg-kd-cream py-12 text-kd-black md:py-16" aria-labelledby="shop-menswear">
         <Container>
@@ -52,6 +55,7 @@ export default async function Home() {
               const cover = categoryPieces[i][0]?.images[0];
               return (
                 <li key={c.slug}>
+                  <Reveal delay={i * 110}>
                   <Link href={categoryHref(c.slug)} className="group relative block aspect-[4/5] overflow-hidden bg-kd-charcoal">
                     {cover ? (
                       <Image src={cover} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
@@ -59,8 +63,9 @@ export default async function Home() {
                       <div className="absolute inset-0 bg-gradient-to-br from-kd-charcoal to-kd-black" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                    <span className="font-display absolute bottom-4 left-4 text-2xl text-kd-white md:bottom-5 md:left-5 md:text-3xl">{c.name}</span>
+                    <span className="font-display absolute bottom-4 left-4 text-2xl text-kd-white transition-transform duration-500 group-hover:-translate-y-1 md:bottom-5 md:left-5 md:text-3xl">{c.name}</span>
                   </Link>
+                  </Reveal>
                 </li>
               );
             })}
@@ -76,11 +81,29 @@ export default async function Home() {
         </Container>
       </section>
 
+      <section className="overflow-hidden bg-kd-black py-20 text-kd-white md:py-28" aria-labelledby="discover">
+        <Container className="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
+          <h2 id="discover" className="font-display text-[clamp(2.5rem,5.2vw,5rem)] font-medium leading-[0.95] tracking-[-0.03em] [text-wrap:balance]">
+            <Reveal><span className="block">Clothing is what you wear.</span></Reveal>
+            <Reveal delay={180}><span className="block italic text-kd-gold">Style is what you say.</span></Reveal>
+          </h2>
+          <Reveal delay={320}>
+            <p className="max-w-sm text-sm leading-7 text-white/65 md:text-base">DIXIT is a menswear house from Accra — pieces to wear every day, and pieces made for the days you’ll remember.</p>
+            <div className="mt-7"><Button href="/our-story" variant="outline">Discover DIXIT</Button></div>
+          </Reveal>
+        </Container>
+      </section>
+
       {featured.length > 0 && (
-        <section className="bg-kd-cream pb-16 text-kd-black md:pb-24" aria-labelledby="new-in">
+        <section className="bg-kd-cream py-16 text-kd-black md:py-24" aria-labelledby="new-in">
           <Container>
-            <h2 id="new-in" className="mb-6 text-[0.7rem] font-semibold uppercase tracking-[0.3em]">New in</h2>
-            <ProductGrid pieces={featured} priorityCount={0} />
+            <Reveal>
+              <div className="mb-6 flex items-baseline justify-between gap-4">
+                <h2 id="new-in" className="text-[0.7rem] font-semibold uppercase tracking-[0.3em]">New in</h2>
+                <Link href="/explore/menswear" className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-kd-gold-dark hover:text-kd-black">Shop all →</Link>
+              </div>
+              <ProductGrid pieces={featured} priorityCount={0} />
+            </Reveal>
           </Container>
         </section>
       )}
@@ -98,10 +121,17 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="bg-kd-black py-10 text-kd-white">
-        <Container className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-          <p className="font-display text-2xl md:text-3xl">Made to measure. <span className="italic text-kd-gold">Your fit, your way.</span></p>
-          <Button href="/consultation">Book a consultation</Button>
+      <Marquee words={["Your style", "Your statement", "Made to measure", "Your fit, your way"]} direction="right" speed={50} tone="gold" size="lg" />
+
+      <section className="bg-kd-black py-12 text-kd-white md:py-16">
+        <Container>
+          <Reveal className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="font-display text-3xl md:text-4xl">Something made for you?</p>
+              <p className="mt-2 text-sm text-white/60">Tell us the occasion — we’ll take it from there.</p>
+            </div>
+            <Button href="/consultation">Book a consultation</Button>
+          </Reveal>
         </Container>
       </section>
     </main>
