@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/shop/product-grid";
-import { formatPrice } from "@/config/site";
 import { categoryHref, getCollectionCategory, getGroup } from "@/data/collections";
 import { getSiteContent, whatsappHref } from "@/lib/content";
+import { formatMoney, getVisitorMoney } from "@/lib/currency";
 import { getAllPieces, getPieces } from "@/lib/pieces";
 
 type Props = { params: Promise<{ slug: string; piece: string }> };
@@ -36,8 +36,10 @@ export default async function PiecePage({ params }: Props) {
   const group = getGroup(category.group)!;
   const more = all.filter((p) => p.slug !== piece.slug).slice(0, 4);
 
+  const money = await getVisitorMoney();
+  const price = formatMoney(piece.price, money);
   const interest = `${piece.name} (${category.name})`;
-  const whatsapp = whatsappHref((await getSiteContent()).contact.whatsapp, `Hello DIXIT, I'm interested in the ${interest} — ${formatPrice(piece.price)}.`);
+  const whatsapp = whatsappHref((await getSiteContent()).contact.whatsapp, `Hello DIXIT, I'm interested in the ${interest} — ${price}.`);
 
   return (
     <main className="bg-kd-cream text-kd-black">
@@ -60,7 +62,10 @@ export default async function PiecePage({ params }: Props) {
 
           <div className="lg:sticky lg:top-32 lg:self-start">
             <h1 className="font-display text-4xl leading-none md:text-5xl">{piece.name}</h1>
-            <p className="mt-4 text-xl">{formatPrice(piece.price)}</p>
+            <p className="mt-4 text-xl">{price}</p>
+            {piece.price != null && money.code !== "USD" && (
+              <p className="mt-1 text-xs text-kd-gray">{formatMoney(piece.price)} · converted at today’s rate</p>
+            )}
             {piece.description && <p className="mt-6 text-sm leading-7 text-kd-gray">{piece.description}</p>}
             {piece.details.length > 0 && (
               <ul className="mt-6 space-y-1.5 text-sm text-kd-gray">
@@ -81,7 +86,7 @@ export default async function PiecePage({ params }: Props) {
               <h2 className="text-[0.7rem] font-semibold uppercase tracking-[0.3em]">More {category.name}</h2>
               <Link href={categoryHref(category.slug)} className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-kd-gold-dark">View all →</Link>
             </div>
-            <ProductGrid pieces={more} priorityCount={0} />
+            <ProductGrid pieces={more} money={money} priorityCount={0} />
           </section>
         )}
       </Container>

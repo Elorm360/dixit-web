@@ -2,15 +2,16 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { getJournalPosts, getNavigation, getSiteContent } from "@/lib/content";
+import { getVisitorMoney } from "@/lib/currency";
 
 export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [{ contact }, posts] = await Promise.all([getSiteContent(), getJournalPosts()]);
+  const [{ contact }, posts, money] = await Promise.all([getSiteContent(), getJournalPosts(), getVisitorMoney()]);
   const navigation = getNavigation(posts.length > 0);
 
   return (
     <>
       <div className="flex min-h-screen flex-col">
-        <SiteHeader navigation={navigation} />
+        <SiteHeader navigation={navigation} currency={money.code} />
         <div className="flex-1">{children}</div>
         <SiteFooter navigation={navigation} contact={contact} />
       </div>

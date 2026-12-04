@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/money";
+
 /**
  * Default contact details. Staff edit the live values in the dashboard
  * (Website content → Business details); these are used until then.
@@ -20,13 +22,10 @@ export const contact = {
 };
 
 /**
- * Pricing display. Each piece's price is set in data/pieces.ts.
- * Pieces without a price show `priceOnRequestLabel`.
+ * Pricing defaults. All prices are in US dollars; visitors see them converted
+ * to their own currency (lib/currency.ts). Pieces without a price show "Price on request".
  */
 export const pricing = {
-  /** "GHS" (shown as GH₵) or "USD" (shown as $) */
-  currency: "GHS" as "GHS" | "USD",
-  priceOnRequestLabel: "Price on request",
   /** Bespoke "starting from" price shown on the Bespoke page, or null to hide. */
   bespokeStartingFrom: null as number | null,
   /** Typical bespoke turnaround, e.g. "3 – 4 weeks". Empty to hide. */
@@ -41,8 +40,7 @@ export const siteConfig = {
   consultationHref: "/consultation",
 } as const;
 
+/** A price in US dollars, as the dashboard shows it. Visitor-facing pages use formatMoney with their currency. */
 export function formatPrice(price: number | null | undefined) {
-  if (price == null) return pricing.priceOnRequestLabel;
-  const symbol = pricing.currency === "GHS" ? "GH₵" : "$";
-  return `${symbol} ${price.toLocaleString("en-US")}`;
+  return formatMoney(price);
 }

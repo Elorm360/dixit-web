@@ -6,10 +6,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import type { NavItem } from "@/lib/content";
+import type { CurrencyCode } from "@/lib/money";
+import { CurrencyPicker } from "@/components/layout/currency-picker";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 
-export function SiteHeader({ navigation }: { navigation: NavItem[] }) {
+export function SiteHeader({ navigation, currency }: { navigation: NavItem[]; currency: CurrencyCode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -41,8 +43,13 @@ export function SiteHeader({ navigation }: { navigation: NavItem[] }) {
           ))}
         </nav>
 
-        <div className="hidden lg:block"><Button href={siteConfig.consultationHref}>Start a conversation</Button></div>
+        <div className="hidden items-center gap-4 lg:flex">
+          <CurrencyPicker current={currency} />
+          <Button href={siteConfig.consultationHref}>Start a conversation</Button>
+        </div>
 
+        <div className="flex items-center gap-2 lg:hidden">
+        <CurrencyPicker current={currency} />
         <button type="button" className="flex h-11 w-11 items-center justify-center lg:hidden" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen((open) => !open)}>
           <span className="flex w-6 flex-col gap-1.5" aria-hidden="true">
             <span className={`h-px w-full bg-current transition-transform ${menuOpen ? "translate-y-[7px] rotate-45" : ""}`} />
@@ -50,6 +57,7 @@ export function SiteHeader({ navigation }: { navigation: NavItem[] }) {
             <span className={`h-px w-full bg-current transition-transform ${menuOpen ? "-translate-y-[7px] -rotate-45" : ""}`} />
           </span>
         </button>
+        </div>
       </Container>
 
       <div id="mobile-navigation" className={`overflow-hidden border-t border-white/10 bg-kd-black transition-[max-height,opacity] duration-300 lg:hidden ${menuOpen ? "max-h-[calc(100svh-5rem)] overflow-y-auto opacity-100" : "max-h-0 border-t-transparent opacity-0"}`}>

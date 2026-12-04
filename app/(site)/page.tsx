@@ -7,16 +7,18 @@ import { Marquee } from "@/components/ui/marquee";
 import { Reveal } from "@/components/ui/reveal";
 import { categoriesIn, categoryCover, categoryHref, collectionGroups } from "@/data/collections";
 import { getSiteContent, getTestimonials } from "@/lib/content";
+import { getVisitorMoney } from "@/lib/currency";
 import { getFeaturedPieces, getPieces } from "@/lib/pieces";
 
 export default async function Home() {
   const menswear = categoriesIn("menswear");
-  const [featured, { homepage }, testimonials, categoryPieces, otherCounts] = await Promise.all([
+  const [featured, { homepage }, testimonials, categoryPieces, otherCounts, money] = await Promise.all([
     getFeaturedPieces(8),
     getSiteContent(),
     getTestimonials(),
     Promise.all(menswear.map((c) => getPieces(c.slug))),
     Promise.all(collectionGroups.filter((g) => g.slug !== "menswear").map(async (g) => ({ ...g, count: (await Promise.all(categoriesIn(g.slug).map((c) => getPieces(c.slug)))).flat().length }))),
+    getVisitorMoney(),
   ]);
 
   return (
@@ -102,7 +104,7 @@ export default async function Home() {
                 <h2 id="new-in" className="text-[0.7rem] font-semibold uppercase tracking-[0.3em]">New in</h2>
                 <Link href="/explore/menswear" className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-kd-gold-dark hover:text-kd-black">Shop all →</Link>
               </div>
-              <ProductGrid pieces={featured} priorityCount={0} />
+              <ProductGrid pieces={featured} money={money} priorityCount={0} />
             </Reveal>
           </Container>
         </section>

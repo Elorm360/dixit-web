@@ -44,8 +44,10 @@ export function getFolderPieces(collection: string): Piece[] {
     groups.set(slug, list);
   }
 
-  return [...groups].map(([slug, images]) => {
+  return [...groups].map(([key, images]) => {
     const info = pieceInfo[`${collection}/${images[0]}`] ?? {};
+    // "01-black-kaftan" → "black-kaftan": the number only sets the order on the page.
+    const slug = key.replace(/^\d+[-_]+/, "") || key;
     return {
       slug,
       collection,
