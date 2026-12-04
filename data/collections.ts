@@ -30,6 +30,7 @@ export type CollectionCategory = (typeof collectionCategories)[number];
  * A category without one uses its first product photo, then a dark placeholder.
  */
 const categoryCovers: Partial<Record<CollectionCategory["slug"], string>> = {
+  kaftans: "/brand/covers/kaftans.jpg",
   casual: "/brand/covers/casual.jpg",
 };
 
