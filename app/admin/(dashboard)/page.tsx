@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { PageHeader, Panel, StatusBadge, adminButtonOutline } from "@/components/admin/ui";
 import { type Enquiry, formatDate, requireStaff } from "@/lib/admin";
+import { getAllPieces } from "@/lib/pieces";
 
 export const metadata = { title: "Overview" };
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
   const { supabase } = await requireStaff();
+  const { password } = await searchParams;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   now.setDate(now.getDate() - 7);
@@ -18,7 +20,8 @@ export default async function OverviewPage() {
     count(enquiries().eq("status", "new")),
     count(enquiries().gte("created_at", weekAgo)),
     count(enquiries().in("status", ["contacted", "scheduled", "in_progress"])),
-    count(supabase.from("pieces").select("id", { count: "exact", head: true }).eq("published", true)),
+    // Everything visitors can see: dashboard pieces that are live, plus any added as photo files.
+    getAllPieces().then((p) => p.length),
     supabase.from("consultation_requests").select("*").order("created_at", { ascending: false }).limit(6),
     supabase
       .from("consultation_requests")
@@ -34,12 +37,15 @@ export default async function OverviewPage() {
     { label: "New enquiries", value: newCount, href: "/admin/enquiries?status=new", highlight: newCount > 0 },
     { label: "Received this week", value: weekCount, href: "/admin/enquiries" },
     { label: "Active clients", value: activeCount, href: "/admin/enquiries?status=active" },
-    { label: "Pieces live (dashboard)", value: piecesLive, href: "/admin/pieces" },
+    { label: "Pieces live on the site", value: piecesLive, href: "/admin/pieces" },
   ];
 
   return (
     <>
       <PageHeader eyebrow="Studio dashboard" title="Overview" />
+      {password === "updated" && (
+        <p className="mb-6 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">Your new password is saved.</p>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (

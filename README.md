@@ -1,6 +1,6 @@
 # DIXIT — website
 
-Next.js site for DIXIT, a fashion house in Accra.
+Next.js + Supabase site for DIXIT, a menswear house in Accra. Live at https://dixit-web.vercel.app (deployed by Vercel from `main`).
 
 ```bash
 npm ci
@@ -8,55 +8,48 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
+> Security check before any `npm` command: `postcss.config.mjs` must be the short Tailwind config (94 bytes). It was once infected with hidden code; if it grows, stop and investigate.
+
 ## Where to update things
+
+Almost everything is edited in the **studio dashboard** at `/admin` — no code or deploy needed.
 
 | What | Where |
 |---|---|
-| WhatsApp, email, phone, Instagram, address, hours | `config/site.ts` → `contact` |
-| Currency, bespoke "from" price, bespoke timing | `config/site.ts` → `pricing` |
-| Catalogue photos | drop into `public/photos/<category>/` (see `public/photos/README.md`) — or upload in the dashboard |
-| Piece names, descriptions, prices | `data/pieces.ts` |
-| Founder story and photo | `data/founder.ts` (+ photo in `public/founder/`) |
-| Journal posts | `data/journal.ts` |
-| Home page photo | replace `public/brand/dixit-hero.jpg` (portrait, 1600 × 2400 px or larger) |
+| Products: photos, names, prices, order, live/hidden, featured | Dashboard → **Pieces** (bulk upload for many photos) |
+| WhatsApp, email, phone, Instagram, address, hours | Dashboard → **Website content → Business details** |
+| Homepage headline, intro and hero photo | Dashboard → **Website content → Homepage** |
+| Founder story and portrait | Dashboard → **Website content → The House** |
+| Bespoke "from" price and timing | Dashboard → **Website content → Bespoke pricing** |
+| Testimonials, journal posts | Dashboard → **Website content** |
+| Who can use the dashboard | Dashboard → **Team** (super admins) |
+| Catalogue categories (Menswear: Kaftans, Casual, Suits, Gym Wear; Womenswear; Accessories) | `data/collections.ts` (+ a database migration) |
+| Category tile photos | `public/brand/covers/` + `categoryCovers` in `data/collections.ts` |
+| Products added as files (legacy) | `public/photos/<category>/` + `data/pieces.ts` (read-only in the dashboard) |
 
-Anything left empty stays hidden on the site — no broken links or blank sections.
+A section with no products shows "Coming soon"; anything left empty stays hidden — no broken links or blank sections.
+
+## Prices and currencies
+
+Prices are entered once, in **US dollars**. Visitors see **GH₵, ₦, FCFA, € or $** depending on their country (Vercel's geo header), and can switch with the picker in the header (remembered on their device).
+Rates refresh daily from [ExchangeRate-API](https://www.exchangerate-api.com) (credited in the footer); the CFA franc uses its fixed euro peg. If rates can't be fetched, prices show in US dollars. Converted prices are rounded to clean figures. Code: `lib/money.ts` (formatting), `lib/currency.ts` (detection and rates).
 
 ## Enquiries
 
-The consultation form posts to `/api/enquiry`, which:
+The consultation form posts to `/api/enquiry`, which saves the enquiry to Supabase (it appears under Dashboard → **Enquiries**) and, if configured, **emails** it via [Resend](https://resend.com):
 
-1. **Emails** the enquiry to `ENQUIRY_EMAIL_TO` via [Resend](https://resend.com) (reply goes straight to the client), and
-2. **Saves** it to Supabase if `NEXT_PUBLIC_SUPABASE_*` is set (optional).
-
-After sending, the client gets a **"Continue on WhatsApp"** button with their details pre-filled, and a floating WhatsApp button appears on every page once `contact.whatsapp` is set.
-
-### Resend setup
-1. Create a free account at resend.com → **API Keys** → create a key.
-2. In Vercel → Project → **Settings → Environment Variables**, add `RESEND_API_KEY` and `ENQUIRY_EMAIL_TO`, then redeploy.
-3. Until you verify your own domain in Resend, the default sender `onboarding@resend.dev` can only deliver to the email address you signed up to Resend with. After verifying a domain, set `ENQUIRY_EMAIL_FROM` (e.g. `DIXIT <enquiries@yourdomain.com>`).
+1. Create a Resend account → **API Keys** → create a key.
+2. In Vercel → **Settings → Environment Variables**, set `RESEND_API_KEY` and `ENQUIRY_EMAIL_TO`, then redeploy.
+3. Until a domain is verified in Resend, the sender `onboarding@resend.dev` only delivers to the Resend account's own address. After verifying the domain, set `ENQUIRY_EMAIL_FROM` (e.g. `DIXIT <enquiries@yourdomain.com>`).
 
 ## Studio dashboard (`/admin`)
 
-Staff sign in at **/admin** to:
+Overview · Enquiries (status, notes, reply templates, client history, CSV export) · Calendar · Insights · Pieces (grid, drag-to-reorder, ★ feature, bulk upload) · Website content · Team · Getting started · My account.
 
-- **Enquiries** — see every consultation request, filter/search, set a status (New → Contacted → Consultation booked → In progress → Completed / Archived), keep private notes, and reply in one tap by WhatsApp, email or phone. Export to CSV.
-- **Pieces** — upload photos, set names, descriptions and prices, reorder, publish/hide and delete. Changes appear on the website within seconds, no deploy needed. (Pieces in the photo folders still work and are listed read-only.)
-- **Overview** — new enquiries, this week's count, active clients and upcoming consultation dates.
+### Setup notes
+- Migrations live in `supabase/migrations/` and are applied to the production project (`jomykqytajmytehjdslg`). Apply new ones with `npx supabase db push` (or the SQL editor), and keep the migration history in sync.
+- New team member: create their login in Supabase → **Authentication → Users** (temporary password, auto confirm), then a super admin gives access under **Team**. They change the password under **My account**, or use **Forgot password?** on the sign-in page.
+- For password-reset emails, Supabase → **Authentication → URL Configuration** must list the site URL and allow `https://<site>/admin/reset`.
+- Vercel needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL`.
 
-### Setup (once)
-1. Migrations in `supabase/migrations/` are already applied to the production project. For new ones: `npx supabase link` then `npx supabase db push`.
-2. In Supabase → **Authentication → Users**, add a user (email + temporary password, auto confirm) for each team member.
-3. A **super admin** gives them access in the dashboard under **Team** (role: *Staff* or *Super admin*). They change the temporary password under **My account**.
-   The very first super admin is set in the SQL editor:
-   ```sql
-   insert into private.staff_members (user_id, email, role)
-   select id, email, 'super_admin' from auth.users where email = 'person@example.com'
-   on conflict (user_id) do update set role = 'super_admin';
-   ```
-4. Make sure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set in Vercel.
-
-Security: database row-level security only lets staff read or change enquiries and pieces; the public can only submit enquiries and view published pieces. Signing in with a non-staff account is refused.
-
-### Local development
-`npx supabase start` runs a local Supabase with all migrations (needs Docker). Put its URL and publishable key in `.env.local`.
+Security: row-level security lets only staff read or change enquiries, pieces and site content; the public can submit enquiries and read published content. Team changes go through functions that check the caller is a super admin.
