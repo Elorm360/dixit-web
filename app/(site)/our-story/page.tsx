@@ -47,6 +47,20 @@ export default async function OurStoryPage() {
         </Container>
       </section>
 
+      <section className="bg-kd-warm-gold py-16 text-kd-black md:py-20">
+        <Container className="grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+          <Reveal className="kd-reveal-zoom relative mx-auto aspect-[3/4] w-full max-w-sm overflow-hidden bg-kd-cream md:max-w-none">
+            <Image src="/brand/craft/cord-detail.jpg" alt="Red and navy cord being coiled into a round detail on grey fabric, with loose threads beside it" fill sizes="(min-width: 768px) 35vw, 90vw" className="object-cover" />
+          </Reveal>
+          <Reveal delay={150}>
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold-dark">In the making</p>
+            <h2 className="font-display mt-4 text-4xl leading-none md:text-6xl">Every detail <span className="block italic text-kd-gold-dark">starts as thread.</span></h2>
+            <p className="mt-6 max-w-md text-base leading-8 text-kd-charcoal/80">From the first stitch to the final press, the small details are where a DIXIT piece shows its character.</p>
+            <Button href="/bespoke" variant="outline" className="mt-8">How bespoke works</Button>
+          </Reveal>
+        </Container>
+      </section>
+
       <Marquee words={pillars.map(([, title]) => title)} speed={35} />
 
       <section className="bg-kd-black py-20 text-kd-white md:py-28">
