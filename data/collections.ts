@@ -25,6 +25,18 @@ export const collectionCategories = [
 
 export type CollectionCategory = (typeof collectionCategories)[number];
 
+/**
+ * Campaign photos for category tiles (files in public/brand/covers/).
+ * A category without one uses its first product photo, then a dark placeholder.
+ */
+const categoryCovers: Partial<Record<CollectionCategory["slug"], string>> = {
+  casual: "/brand/covers/casual.jpg",
+};
+
+export function categoryCover(slug: string, firstPiecePhoto?: string) {
+  return categoryCovers[slug as CollectionCategory["slug"]] ?? firstPiecePhoto;
+}
+
 export function getCollectionCategory(slug: string): CollectionCategory | undefined {
   return collectionCategories.find((c) => c.slug === slug);
 }

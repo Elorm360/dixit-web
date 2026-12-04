@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { Marquee } from "@/components/ui/marquee";
 import { Reveal } from "@/components/ui/reveal";
-import { categoriesIn, categoryHref, collectionGroups } from "@/data/collections";
+import { categoriesIn, categoryCover, categoryHref, collectionGroups } from "@/data/collections";
 import { getSiteContent, getTestimonials } from "@/lib/content";
 import { getFeaturedPieces, getPieces } from "@/lib/pieces";
 
@@ -52,7 +52,7 @@ export default async function Home() {
           </div>
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {menswear.map((c, i) => {
-              const cover = categoryPieces[i][0]?.images[0];
+              const cover = categoryCover(c.slug, categoryPieces[i][0]?.images[0]);
               return (
                 <li key={c.slug}>
                   <Reveal delay={i * 110}>

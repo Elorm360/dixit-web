@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/shop/product-grid";
-import { categoriesIn, categoryHref, collectionGroups } from "@/data/collections";
+import { categoriesIn, categoryCover, categoryHref, collectionGroups } from "@/data/collections";
 import { getPieces } from "@/lib/pieces";
 
 export const metadata = {
@@ -33,7 +33,7 @@ export default async function ExplorePage() {
           </div>
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {menswear.categories.map((c, i) => {
-              const cover = c.pieces[0]?.images[0];
+              const cover = categoryCover(c.slug, c.pieces[0]?.images[0]);
               return (
                 <li key={c.slug}>
                   <Link href={categoryHref(c.slug)} className="group relative block aspect-[3/4] overflow-hidden bg-kd-charcoal">
