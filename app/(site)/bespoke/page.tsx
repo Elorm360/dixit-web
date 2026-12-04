@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Marquee } from "@/components/ui/marquee";
@@ -53,7 +54,8 @@ export default async function BespokePage() {
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold-dark">How it works</p>
             <h2 className="font-display mt-4 text-4xl md:text-6xl">From conversation <span className="italic text-kd-gold-dark">to creation.</span></h2>
           </Reveal>
-          <ol className="mt-12 grid gap-px bg-kd-black/10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+          <ol className="grid h-fit gap-px bg-kd-black/10 sm:grid-cols-2">
             {steps.map(([n, title, copy], i) => (
               <li key={n} className="bg-kd-cream">
                 <Reveal delay={i * 130} className="h-full p-6 md:p-8">
@@ -64,6 +66,15 @@ export default async function BespokePage() {
               </li>
             ))}
           </ol>
+          <Reveal delay={200}>
+            <figure>
+              <div className="kd-reveal-zoom relative aspect-[3/4] overflow-hidden bg-kd-warm-gold">
+                <Image src="/brand/craft/cord-detail.jpg" alt="Red and navy cord being coiled into a round detail on grey fabric, with loose threads beside it" fill sizes="(min-width: 1024px) 34vw, 100vw" className="object-cover" />
+              </div>
+              <figcaption className="mt-3 text-xs uppercase tracking-[0.2em] text-kd-gray">In the making — cord detail</figcaption>
+            </figure>
+          </Reveal>
+          </div>
         </Container>
       </section>
 
