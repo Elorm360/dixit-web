@@ -41,8 +41,10 @@ export function Button(props: LinkButtonProps | NativeButtonProps) {
     );
   }
 
-  const { variant: _variant, className: _className, ...buttonProps } =
-    props as NativeButtonProps;
+  // Drop the styling props so they don't land on the <button> element.
+  const buttonProps: Partial<NativeButtonProps> = { ...(props as NativeButtonProps) };
+  delete buttonProps.variant;
+  delete buttonProps.className;
 
   return (
     <button className={classes} {...buttonProps}>

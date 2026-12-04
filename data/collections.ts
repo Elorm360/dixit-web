@@ -32,6 +32,8 @@ export type CollectionCategory = (typeof collectionCategories)[number];
 const categoryCovers: Partial<Record<CollectionCategory["slug"], string>> = {
   kaftans: "/brand/covers/kaftans.jpg",
   casual: "/brand/covers/casual.jpg",
+  // The homepage hero photo until the suit shoot is ready.
+  suits: "/brand/dixit-hero.jpg",
 };
 
 export function categoryCover(slug: string, firstPiecePhoto?: string) {
