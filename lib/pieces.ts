@@ -73,6 +73,12 @@ type PieceRow = {
 
 const PIECE_COLUMNS = "collection,slug,name,description,details,price,images";
 
+/**
+ * Part of the cache key. Dashboard saves refresh the cache automatically; bump this only after
+ * changing pieces directly in the database (SQL), so the next deploy reads them fresh.
+ */
+const PIECES_CACHE_VERSION = "2026-12-05";
+
 /** Published pieces added from the admin dashboard. Cached until a piece is changed. */
 async function getDatabasePieces(): Promise<Piece[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -81,7 +87,7 @@ async function getDatabasePieces(): Promise<Piece[]> {
 
   const request = (columns: string) =>
     fetch(`${url.replace(/\/$/, "")}/rest/v1/pieces?published=eq.true&select=${columns}&order=sort_order.asc,created_at.desc`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "x-dixit-cache-version": PIECES_CACHE_VERSION },
       cache: "force-cache",
       next: { tags: [PIECES_TAG] },
     });
