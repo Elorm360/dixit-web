@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { categoriesIn, categoryCover, categoryHref, collectionGroups } from "@/data/collections";
+import { getVisitorMoney } from "@/lib/currency";
 import { getPieces } from "@/lib/pieces";
 
 export const metadata = {
@@ -17,6 +18,7 @@ export default async function ExplorePage() {
       return { ...g, categories, count: categories.reduce((n, c) => n + c.pieces.length, 0) };
     }),
   );
+  const money = await getVisitorMoney();
   const menswear = groups.find((g) => g.slug === "menswear")!;
   const latest = menswear.categories.flatMap((c) => c.pieces).slice(0, 8);
   const others = groups.filter((g) => g.slug !== "menswear");
@@ -66,7 +68,7 @@ export default async function ExplorePage() {
         {latest.length > 0 && (
           <section className="mt-16 md:mt-20" aria-labelledby="new-in">
             <h2 id="new-in" className="mb-6 text-[0.7rem] font-semibold uppercase tracking-[0.3em]">New in</h2>
-            <ProductGrid pieces={latest} priorityCount={0} />
+            <ProductGrid pieces={latest} money={money} priorityCount={0} />
           </section>
         )}
       </Container>

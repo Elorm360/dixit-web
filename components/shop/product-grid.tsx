@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice } from "@/config/site";
+import { type Money, formatMoney } from "@/lib/money";
 import { pieceHref } from "@/data/collections";
 import type { Piece } from "@/lib/pieces";
 
 /** Product-first grid: photo, name, price. 2 columns on phones, up to 4 on desktop. */
-export function ProductGrid({ pieces, priorityCount = 4 }: { pieces: Piece[]; priorityCount?: number }) {
+export function ProductGrid({ pieces, money, priorityCount = 4 }: { pieces: Piece[]; money: Money; priorityCount?: number }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
       {pieces.map((piece, i) => (
@@ -25,7 +25,7 @@ export function ProductGrid({ pieces, priorityCount = 4 }: { pieces: Piece[]; pr
               )}
             </div>
             <p className="mt-3 truncate text-sm font-medium md:text-base">{piece.name}</p>
-            <p className="mt-0.5 text-sm text-kd-gray">{formatPrice(piece.price)}</p>
+            <p className="mt-0.5 text-sm text-kd-gray">{formatMoney(piece.price, money)}</p>
           </Link>
         </li>
       ))}

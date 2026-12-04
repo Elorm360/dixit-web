@@ -144,8 +144,8 @@ export default async function ContentPage() {
           <p className="mb-6 mt-1 text-sm text-kd-gray">Shown on the Bespoke page. Leave empty to show “Quoted individually” and “Confirmed at consultation”.</p>
           <SectionForm action={savePricing}>
             <div className="grid gap-5 md:grid-cols-2">
-              <Field label="Starting from (GH₵)">
-                <input name="bespokeStartingFrom" defaultValue={pricing.bespokeStartingFrom ?? ""} inputMode="decimal" className="kd-input" placeholder="e.g. 2500" />
+              <Field label="Starting from (US$)" hint="Visitors see it in their own currency.">
+                <input name="bespokeStartingFrom" defaultValue={pricing.bespokeStartingFrom ?? ""} inputMode="decimal" className="kd-input" placeholder="e.g. 250" />
               </Field>
               <Field label="Typical timing">
                 <input name="bespokeLeadTime" defaultValue={pricing.bespokeLeadTime} maxLength={60} className="kd-input" placeholder="e.g. 3 – 4 weeks" />

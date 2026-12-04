@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { CategoryTabs, ComingSoon, ProductGrid } from "@/components/shop/product-grid";
 import { categoriesIn, categoryHref, collectionCategories, collectionGroups, getCollectionCategory, getGroup } from "@/data/collections";
+import { getVisitorMoney } from "@/lib/currency";
 import { getPieces } from "@/lib/pieces";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -33,7 +34,7 @@ export default async function ExploreCategoryPage({ params }: Props) {
 
   const categories = categoriesIn(group.slug);
   const shown = category ? [category] : categories;
-  const pieces = (await Promise.all(shown.map((c) => getPieces(c.slug)))).flat();
+  const [pieces, money] = await Promise.all([Promise.all(shown.map((c) => getPieces(c.slug))).then((p) => p.flat()), getVisitorMoney()]);
   const groupHasPieces = category ? (await Promise.all(categories.map((c) => getPieces(c.slug)))).some((p) => p.length) : pieces.length > 0;
 
   const title = category && category.name !== group.name ? category.name : group.name;
@@ -58,7 +59,7 @@ export default async function ExploreCategoryPage({ params }: Props) {
             {tabs.length > 0 && <div className="mt-8"><CategoryTabs tabs={tabs} active={category?.slug ?? group.slug} /></div>}
             <div className="mt-8">
               {pieces.length > 0 ? (
-                <ProductGrid pieces={pieces} />
+                <ProductGrid pieces={pieces} money={money} />
               ) : (
                 <p className="py-20 text-center font-display text-3xl text-kd-gray md:text-4xl">Coming soon</p>
               )}

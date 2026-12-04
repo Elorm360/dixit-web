@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/ui";
-import { formatPrice } from "@/config/site";
 import { requireStaff } from "@/lib/admin";
 import { storageUrl } from "@/lib/pieces";
 import { PieceForm } from "../piece-form";
@@ -16,7 +15,7 @@ export default async function NewPiecePage({ searchParams }: { searchParams: Pro
       <div className="mt-4"><PageHeader title="New piece" /></div>
       <PieceForm
         storageBase={storageUrl("").replace(/\/$/, "")}
-        currencySymbol={formatPrice(0).split(" ")[0]}
+        currencySymbol="US$"
         piece={{ id: null, collection, name: "", slug: "", description: "", details: [], price: null, images: [], published: true, sort_order: 0 }}
       />
     </>

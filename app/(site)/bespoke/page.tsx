@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Marquee } from "@/components/ui/marquee";
 import { Reveal } from "@/components/ui/reveal";
-import { formatPrice } from "@/config/site";
+import { formatMoney, getVisitorMoney } from "@/lib/currency";
 import { getSiteContent } from "@/lib/content";
 
 export const metadata = {
@@ -29,7 +29,7 @@ const faqs = [
 ];
 
 export default async function BespokePage() {
-  const { pricing } = await getSiteContent();
+  const [{ pricing }, money] = await Promise.all([getSiteContent(), getVisitorMoney()]);
   return (
     <main>
       <section className="bg-kd-black pb-16 pt-16 text-kd-white md:pb-24 md:pt-24">
@@ -84,7 +84,7 @@ export default async function BespokePage() {
             <dl className="mt-6 grid grid-cols-2 gap-6">
               <div className="border border-white/15 p-5">
                 <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/50">Price</dt>
-                <dd className="font-display mt-2 text-2xl md:text-3xl">{pricing.bespokeStartingFrom != null ? `From ${formatPrice(pricing.bespokeStartingFrom)}` : "Quoted per piece"}</dd>
+                <dd className="font-display mt-2 text-2xl md:text-3xl">{pricing.bespokeStartingFrom != null ? `From ${formatMoney(pricing.bespokeStartingFrom, money)}` : "Quoted per piece"}</dd>
               </div>
               <div className="border border-white/15 p-5">
                 <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/50">Timing</dt>

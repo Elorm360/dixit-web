@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, adminButtonOutline } from "@/components/admin/ui";
-import { formatPrice } from "@/config/site";
 import { requireStaff } from "@/lib/admin";
 import { storageUrl } from "@/lib/pieces";
 import { deletePiece } from "../actions";
@@ -33,7 +32,7 @@ export default async function EditPiecePage({ params }: { params: Promise<{ id: 
       </div>
       <PieceForm
         storageBase={storageUrl("").replace(/\/$/, "")}
-        currencySymbol={formatPrice(0).split(" ")[0]}
+        currencySymbol="US$"
         piece={{ ...piece, description: piece.description ?? "", price: piece.price == null ? null : Number(piece.price) }}
       />
     </>
