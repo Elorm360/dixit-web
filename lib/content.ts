@@ -9,8 +9,10 @@ export const CONTENT_TAG = "site-content";
 
 export type ContactDetails = {
   whatsapp: string;
+  whatsapp2: string;
   email: string;
   phone: string;
+  phone2: string;
   instagram: string;
   address: string[];
   city: string;
@@ -44,7 +46,7 @@ export const defaultContent: SiteContent = {
     eyebrow: "A Modern Fashion House",
     headline: "Style is a",
     headlineAccent: "statement.",
-    intro: "Bespoke craft. Ready-to-wear expression. A wardrobe shaped around individuality.",
+    intro: "Bespoke craft, made to measure. A wardrobe shaped around individuality.",
     heroImage: "",
   },
 };
@@ -139,6 +141,45 @@ export async function getJournalPost(slug: string) {
 export function whatsappHref(number: string, message?: string) {
   if (!number) return null;
   return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+}
+
+const COUNTRY_CODES: [string, string][] = [
+  ["233", "Ghana"], ["234", "Nigeria"], ["225", "Côte d’Ivoire"], ["228", "Togo"], ["229", "Benin"],
+  ["44", "UK"], ["33", "France"], ["49", "Germany"], ["1", "USA"],
+];
+
+/** "Ghana", "USA"… from an international number (digits or "+233 …"). */
+export function countryOf(number: string) {
+  const digits = number.replace(/\D/g, "");
+  return COUNTRY_CODES.find(([code]) => digits.startsWith(code))?.[1] ?? "";
+}
+
+export type ContactLine = { label: string; phone: string; tel: string; whatsapp: string };
+
+/**
+ * The site's phone/WhatsApp lines, main first. Each line pairs a displayed
+ * phone number with a WhatsApp number; either may be empty.
+ */
+export function contactLines(c: ContactDetails): ContactLine[] {
+  const pairs: [string, string][] = [[c.phone, c.whatsapp], [c.phone2, c.whatsapp2]];
+  const lines = pairs
+    .filter(([phone, whatsapp]) => phone || whatsapp)
+    .map(([phone, whatsapp]) => {
+      const shown = phone || `+${whatsapp}`;
+      return { label: countryOf(shown), phone: shown, tel: shown.replace(/[^\d+]/g, ""), whatsapp };
+    });
+  // Name lines by country only when that tells them apart.
+  const distinct = lines.every((l) => l.label) && new Set(lines.map((l) => l.label)).size === lines.length;
+  return lines.map((l, i) => ({ ...l, label: distinct ? l.label : lines.length > 1 ? `Line ${i + 1}` : l.label }));
+}
+
+export type WhatsAppLink = { label: string; number: string; href: string };
+
+/** A WhatsApp link for every line that has a WhatsApp number. */
+export function whatsappLinks(c: ContactDetails, message?: string): WhatsAppLink[] {
+  return contactLines(c)
+    .filter((l) => l.whatsapp)
+    .map((l) => ({ label: l.label, number: l.phone, href: whatsappHref(l.whatsapp, message)! }));
 }
 
 export function getNavigation(hasJournal: boolean) {

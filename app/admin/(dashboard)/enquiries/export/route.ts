@@ -1,5 +1,6 @@
 import { type Enquiry, requireStaff } from "@/lib/admin";
 import { statusMeta } from "@/lib/enquiry-status";
+import { measurementRows } from "@/lib/measurements";
 
 const COLUMNS: [keyof Enquiry, string][] = [
   ["created_at", "Received"],
@@ -36,9 +37,13 @@ export async function GET(request: Request) {
   if (error) return new Response("Could not export enquiries.", { status: 500 });
 
   const rows = (data as Enquiry[]).map((e) =>
-    COLUMNS.map(([key]) => cell(key === "status" ? statusMeta(e.status).label : e[key])).join(","),
+    [
+      ...COLUMNS.map(([key]) => cell(key === "status" ? statusMeta(e.status).label : e[key])),
+      cell(measurementRows(e.measurements).map((m) => `${m.label}: ${m.value}`).join("; ")),
+    ].join(","),
   );
-  const csv = "\uFEFF" + [COLUMNS.map(([, label]) => cell(label)).join(","), ...rows].join("\r\n");
+  const header = [...COLUMNS.map(([, label]) => cell(label)), cell("Measurements")].join(",");
+  const csv = "\uFEFF" + [header, ...rows].join("\r\n");
 
   return new Response(csv, {
     headers: {

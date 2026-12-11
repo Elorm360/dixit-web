@@ -41,7 +41,7 @@ export default async function OurStoryPage() {
               <p className="font-display max-w-4xl text-3xl leading-[1.15] md:text-5xl">We make clothes for real moments — the office, the weekend, the wedding, the gym — and cut them to fit the person wearing them.</p>
             </Reveal>
             <Reveal delay={200}>
-              <p className="mt-8 max-w-xl text-base leading-8 text-kd-gray">Some pieces are ready to wear. Any of them can be made to measure. Either way, the goal is the same: you should feel like yourself, only sharper.</p>
+              <p className="mt-8 max-w-xl text-base leading-8 text-kd-gray">Every piece is made to measure, from your own measurements. The goal is simple: you should feel like yourself, only sharper.</p>
             </Reveal>
           </div>
         </Container>

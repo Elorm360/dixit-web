@@ -6,12 +6,16 @@ import { formatMoney } from "@/lib/money";
  * Empty values hide the matching buttons and links on the site.
  */
 export const contact = {
-  /** WhatsApp number in international format, digits only. e.g. "233241234567" */
-  whatsapp: "",
-  /** Public enquiries email shown on the site. e.g. "hello@dixit.com" */
-  email: "",
-  /** Phone number as it should be displayed. e.g. "+233 24 123 4567" */
-  phone: "",
+  /** Main WhatsApp number in international format, digits only. e.g. "233241234567" */
+  whatsapp: "233544221667",
+  /** Optional second WhatsApp number (e.g. abroad), digits only. Empty to hide. */
+  whatsapp2: "13477127633",
+  /** Public enquiries email shown on the site. */
+  email: "hello@dixitgh.com",
+  /** Main phone number as it should be displayed. */
+  phone: "+233 54 422 1667",
+  /** Optional second phone number as displayed. Empty to hide. */
+  phone2: "+1 (347) 712-7633",
   /** Instagram handle without the @. e.g. "dixit.house" */
   instagram: "",
   /** Atelier address lines. Leave empty to show "Accra, Ghana" only. */
@@ -36,7 +40,7 @@ export const siteConfig = {
   name: "DIXIT",
   url: "https://dixitgh.com",
   description:
-    "DIXIT is a contemporary fashion house in Accra bringing together bespoke tailoring and ready-to-wear collections.",
+    "DIXIT is a contemporary fashion house in Accra, making bespoke pieces to measure.",
   consultationHref: "/consultation",
 } as const;
 

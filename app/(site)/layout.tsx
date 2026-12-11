@@ -1,7 +1,7 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
-import { getJournalPosts, getNavigation, getSiteContent } from "@/lib/content";
+import { getJournalPosts, getNavigation, getSiteContent, whatsappLinks } from "@/lib/content";
 import { getVisitorMoney } from "@/lib/currency";
 
 export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         <div className="flex-1">{children}</div>
         <SiteFooter navigation={navigation} contact={contact} />
       </div>
-      <WhatsAppButton number={contact.whatsapp} />
+      <WhatsAppButton links={whatsappLinks(contact, "Hello DIXIT, I’d like to make an enquiry.")} />
     </>
   );
 }

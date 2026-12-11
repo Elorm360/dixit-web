@@ -1,21 +1,25 @@
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { getSiteContent, whatsappHref } from "@/lib/content";
+import { WhatsAppMenu } from "@/components/ui/whatsapp-menu";
+import { contactLines, getSiteContent, whatsappHref, whatsappLinks } from "@/lib/content";
 
 export const metadata = {
   title: "Contact",
-  description: "Get in touch with DIXIT in Accra for bespoke, collection, styling, and fashion enquiries.",
+  description: "Get in touch with DIXIT in Accra for bespoke, styling and fashion enquiries.",
 };
+
+const GREETING = "Hello DIXIT, I’d like to make an enquiry.";
 
 export default async function ContactPage() {
   const { contact } = await getSiteContent();
-  const whatsapp = whatsappHref(contact.whatsapp, "Hello DIXIT, I'd like to make an enquiry.");
-  const channels = [
-    whatsapp && { label: "WhatsApp", value: `+${contact.whatsapp}`, href: whatsapp },
+  const lines = contactLines(contact);
+  const whatsapp = whatsappLinks(contact, GREETING);
+  const others = [
     contact.email && { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
-    contact.phone && { label: "Telephone", value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, "")}` },
     contact.instagram && { label: "Instagram", value: `@${contact.instagram}`, href: `https://instagram.com/${contact.instagram}` },
   ].filter(Boolean) as { label: string; value: string; href: string }[];
+  const hasChannels = lines.length + others.length > 0;
+  const linkClass = "text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-kd-gold-dark underline-offset-4 hover:underline";
 
   return (
     <main>
@@ -25,7 +29,7 @@ export default async function ContactPage() {
           <h1 className="font-display mt-5 text-[clamp(3.5rem,9vw,7.5rem)] font-medium leading-[0.85] tracking-[-0.04em]">Let’s <span className="italic text-kd-gold">talk.</span></h1>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button href="/consultation">Send an enquiry</Button>
-            {whatsapp && <Button href={whatsapp} variant="outline">Chat on WhatsApp</Button>}
+            <WhatsAppMenu links={whatsapp} label="Chat on WhatsApp" tone="outline" />
           </div>
         </Container>
       </section>
@@ -42,10 +46,22 @@ export default async function ContactPage() {
           </div>
           <div className="border-t border-kd-black/15 pt-8 md:border-l md:border-t-0 md:pl-12 md:pt-0">
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold-dark">Reach Us</p>
-            {channels.length > 0 ? (
+            {hasChannels ? (
               <dl className="mt-6 divide-y divide-kd-black/15 border-y border-kd-black/15">
-                {channels.map((c) => (
-                  <div key={c.label} className="flex items-baseline justify-between gap-6 py-5">
+                {lines.map((l) => (
+                  <div key={l.tel} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-5">
+                    <dt className="text-[0.65rem] uppercase tracking-[0.2em] text-kd-gray">{l.label || "Telephone"}</dt>
+                    <dd className="text-right">
+                      <a href={`tel:${l.tel}`} className="font-display text-2xl hover:text-kd-gold-dark">{l.phone}</a>
+                      <span className="mt-1 flex justify-end gap-4">
+                        <a href={`tel:${l.tel}`} className={linkClass}>Call</a>
+                        {l.whatsapp && <a href={whatsappHref(l.whatsapp, GREETING)!} target="_blank" rel="noopener noreferrer" className={linkClass}>WhatsApp</a>}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+                {others.map((c) => (
+                  <div key={c.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 py-5">
                     <dt className="text-[0.65rem] uppercase tracking-[0.2em] text-kd-gray">{c.label}</dt>
                     <dd><a href={c.href} className="font-display text-2xl hover:text-kd-gold-dark" {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{c.value}</a></dd>
                   </div>
