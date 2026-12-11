@@ -64,7 +64,10 @@ export default async function OurStoryPage() {
       <Marquee words={pillars.map(([, title]) => title)} speed={35} />
 
       <section className="bg-kd-black py-20 text-kd-white md:py-28">
-        <Container>
+        <Container className="grid gap-10 lg:grid-cols-[0.75fr_2fr] lg:items-stretch">
+          <Reveal className="kd-reveal-zoom relative mx-auto aspect-[3/4] w-full max-w-xs overflow-hidden lg:mx-0 lg:aspect-auto lg:max-w-none">
+            <Image src="/photos/sewing-machine.webp" alt="An engraved antique sewing machine, threaded and ready" fill sizes="(min-width: 1024px) 25vw, 80vw" className="object-cover object-[50%_30%]" />
+          </Reveal>
           <ul className="grid gap-px bg-white/10 md:grid-cols-3">
             {pillars.map(([n, title, copy], i) => (
               <li key={n} className="bg-kd-black">
