@@ -1,6 +1,6 @@
 # DIXIT — website
 
-Next.js + Supabase site for DIXIT, a menswear house in Accra. Live at https://dixit-web.vercel.app (deployed by Vercel from `main`).
+Next.js + Supabase site for DIXIT, a menswear house in Accra. Live at https://dixitgh.com (deployed by Vercel from `main`; the old dixit-web.vercel.app address forwards there).
 
 ```bash
 npm ci
