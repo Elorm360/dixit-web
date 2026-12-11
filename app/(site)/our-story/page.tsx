@@ -9,14 +9,14 @@ import { getSiteContent } from "@/lib/content";
 
 export const metadata = {
   title: "The House",
-  description: "DIXIT is a menswear house from Accra: kaftans, casual wear, suits and gym wear, made to measure on request.",
+  description: "DIXIT is an Afrocentric luxury menswear house in Accra, founded by Koffi Dodzi Kuvodu. Every piece is made to measure.",
 };
 
-// Neutral wording for now — swap in the founder's own details (year, workshop, fabrics) when available.
+// Drawn from the founder's story (data/founder.ts).
 const pillars = [
-  ["01", "Rooted in Accra", "A house from Ghana’s capital, carrying the city’s confidence into every piece."],
-  ["02", "Cut to fit", "Any piece can be made to your measurements, so it fits the way it should."],
-  ["03", "Made to be worn", "Clothes for real life — the workday, the weekend and the big occasions."],
+  ["01", "A family craft", "Three generations of tailoring and design, carried forward in Accra."],
+  ["02", "African fabrics", "Fabrics and detail chosen to celebrate our culture."],
+  ["03", "Cut for you", "Private consulting and made-to-measure, so each piece is yours and no one else’s."],
 ];
 
 export default async function OurStoryPage() {
@@ -29,7 +29,7 @@ export default async function OurStoryPage() {
         <Container className="kd-hero-in">
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold">The House</p>
           <h1 className="font-display mt-5 text-[clamp(3.5rem,9vw,7.5rem)] font-medium leading-[0.85] tracking-[-0.04em]">Style is a <span className="italic text-kd-gold">statement.</span></h1>
-          <p className="mt-7 max-w-lg text-base leading-8 text-white/70 md:text-lg">DIXIT is a menswear house from Accra, built on one idea: what you wear should say who you are.</p>
+          <p className="mt-7 max-w-lg text-base leading-8 text-white/70 md:text-lg">DIXIT is an Afrocentric luxury menswear house from Accra, built on one idea: what you wear should say who you are.</p>
         </Container>
       </section>
 

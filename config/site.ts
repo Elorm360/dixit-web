@@ -17,7 +17,7 @@ export const contact = {
   /** Optional second phone number as displayed. Empty to hide. */
   phone2: "+1 (347) 712-7633",
   /** Instagram handle without the @. e.g. "dixit.house" */
-  instagram: "",
+  instagram: "dixit_gh",
   /** Atelier address lines. Leave empty to show "Accra, Ghana" only. */
   address: [] as string[],
   city: "Accra, Ghana",
