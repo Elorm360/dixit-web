@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       { source: "/collections/menswear", destination: "/explore/menswear", permanent: true },
       { source: "/collections/womenswear", destination: "/explore/womenswear", permanent: true },
       { source: "/collections/:path*", destination: "/explore", permanent: true },
+      // The site moved to dixitgh.com (Dec 2026); keep old vercel.app links working.
+      { source: "/:path*", has: [{ type: "host", value: "dixit-web.vercel.app" }], destination: "https://dixitgh.com/:path*", permanent: true },
+      { source: "/:path*", has: [{ type: "host", value: "www.dixitgh.com" }], destination: "https://dixitgh.com/:path*", permanent: true },
     ];
   },
   images: {

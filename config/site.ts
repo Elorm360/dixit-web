@@ -34,7 +34,7 @@ export const pricing = {
 
 export const siteConfig = {
   name: "DIXIT",
-  url: "https://dixit-web.vercel.app",
+  url: "https://dixitgh.com",
   description:
     "DIXIT is a contemporary fashion house in Accra bringing together bespoke tailoring and ready-to-wear collections.",
   consultationHref: "/consultation",
