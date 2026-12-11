@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
+import type { Measurements } from "@/lib/measurements";
 
 export type Enquiry = {
   id: string;
@@ -20,6 +21,8 @@ export type Enquiry = {
   notes: string | null;
   /** Confirmed consultation time, set by staff. Absent until the booking migration is applied. */
   consultation_at?: string | null;
+  /** Measurements the client added to the form, if any. */
+  measurements?: Measurements | null;
 };
 
 export const STUDIO_TIME_ZONE = "Africa/Accra";

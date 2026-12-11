@@ -1,6 +1,6 @@
 import { ConsultationForm } from "@/components/consultation/consultation-form";
 import { Container } from "@/components/ui/container";
-import { getSiteContent } from "@/lib/content";
+import { contactLines, getSiteContent } from "@/lib/content";
 
 export const metadata = {
   title: "Start a Conversation",
@@ -27,7 +27,7 @@ export default async function ConsultationPage({ searchParams }: { searchParams:
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold-dark">Your Enquiry</p>
             <p className="mt-6 max-w-sm text-sm leading-7 text-kd-gray">A few details and we’ll take it from there.</p>
           </aside>
-          <ConsultationForm interest={typeof interest === "string" ? interest.slice(0, 200) : ""} minDate={new Date().toISOString().slice(0, 10)} whatsappNumber={(await getSiteContent()).contact.whatsapp} />
+          <ConsultationForm interest={typeof interest === "string" ? interest.slice(0, 200) : ""} minDate={new Date().toISOString().slice(0, 10)} whatsappNumbers={contactLines((await getSiteContent()).contact).filter((l) => l.whatsapp).map((l) => ({ label: l.label, number: l.phone, whatsapp: l.whatsapp }))} />
         </Container>
       </section>
     </main>

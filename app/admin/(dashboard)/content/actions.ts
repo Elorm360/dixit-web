@@ -38,11 +38,20 @@ async function saveSection<K extends keyof SiteContent>(key: K, value: SiteConte
   return { ok: true };
 }
 
+/** WhatsApp numbers are stored as international digits; a local 0… number is taken as Ghanaian. */
+function whatsappDigits(fd: FormData, name: string) {
+  let n = text(fd, name, 30).replace(/\D/g, "");
+  if (n.startsWith("00")) n = n.slice(2);
+  else if (n.startsWith("0")) n = `233${n.slice(1)}`;
+  return n;
+}
+
 export async function saveContact(_prev: FormState, fd: FormData): Promise<FormState> {
-  let whatsapp = text(fd, "whatsapp", 30).replace(/\D/g, "");
-  if (whatsapp.startsWith("00")) whatsapp = whatsapp.slice(2);
-  else if (whatsapp.startsWith("0")) whatsapp = `233${whatsapp.slice(1)}`;
-  if (whatsapp && (whatsapp.length < 9 || whatsapp.length > 15)) return { error: "Enter the WhatsApp number with its country code, e.g. 233 24 123 4567." };
+  const whatsapp = whatsappDigits(fd, "whatsapp");
+  const whatsapp2 = whatsappDigits(fd, "whatsapp2");
+  for (const n of [whatsapp, whatsapp2]) {
+    if (n && (n.length < 9 || n.length > 15)) return { error: "Enter WhatsApp numbers with their country code, e.g. 233 24 123 4567." };
+  }
 
   const email = text(fd, "email", 120);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
@@ -52,8 +61,10 @@ export async function saveContact(_prev: FormState, fd: FormData): Promise<FormS
 
   return saveSection("contact", {
     whatsapp,
+    whatsapp2,
     email,
     phone: text(fd, "phone", 40),
+    phone2: text(fd, "phone2", 40),
     instagram,
     address: lines(fd, "address", 4, 120),
     city: text(fd, "city", 60) || "Accra, Ghana",

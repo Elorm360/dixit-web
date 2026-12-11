@@ -4,6 +4,7 @@ import { PageHeader, Panel, StatusBadge, adminButtonOutline } from "@/components
 import { type Enquiry, formatDate, formatDateTime, requireStaff, toDateTimeLocal, whatsappNumber } from "@/lib/admin";
 import { EnquiryForm } from "./enquiry-form";
 import { ReplyTemplates } from "./reply-templates";
+import { measurementRows } from "@/lib/measurements";
 
 export const metadata = { title: "Enquiry" };
 
@@ -21,6 +22,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
     supabase.from("consultation_requests").select("id, created_at, service, occasion, status").ilike("email", escapedEmail).neq("id", e.id),
     supabase.from("consultation_requests").select("id, created_at, service, occasion, status").eq("phone", e.phone).neq("id", e.id),
   ]);
+  const measured = measurementRows(e.measurements);
   const history = [...new Map([...(byEmail.data ?? []), ...(byPhone.data ?? [])].map((h) => [h.id, h])).values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   const firstName = e.full_name.split(" ")[0];
@@ -94,6 +96,24 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
               <div><dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-kd-gray">Phone / WhatsApp</dt><dd className="mt-1"><a href={`tel:${e.phone.replace(/\s/g, "")}`} className="underline-offset-4 hover:underline">{e.phone}</a></dd></div>
             </dl>
           </Panel>
+
+          {measured.length > 0 && (
+            <Panel className="p-6 md:p-8">
+              <div className="mb-5 flex items-baseline justify-between gap-4">
+                <h2 className="font-display text-2xl">Measurements</h2>
+                <Link href="/measurements" target="_blank" className="text-xs text-kd-gray underline-offset-4 hover:underline">Measurement guide ↗</Link>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+                {measured.map((m) => (
+                  <div key={m.key}>
+                    <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-kd-gray">{m.number}. {m.label}</dt>
+                    <dd className="mt-0.5 text-sm">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-5 text-xs text-kd-gray">Taken by the client at home. Check them at the fitting.</p>
+            </Panel>
+          )}
         </div>
 
         <div className="space-y-8">

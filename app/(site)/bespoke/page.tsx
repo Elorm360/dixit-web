@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Marquee } from "@/components/ui/marquee";
@@ -41,7 +42,10 @@ export default async function BespokePage() {
           </div>
           <div>
             <p className="max-w-md text-base leading-8 text-white/70">Bespoke means a piece made around you — your measurements, your fabric, your occasion. No guesswork, no compromise on fit.</p>
-            <div className="mt-7"><Button href="/consultation">Book a consultation</Button></div>
+            <div className="mt-7 flex flex-wrap items-center gap-6">
+              <Button href="/consultation">Book a consultation</Button>
+              <Link href="/measurements" className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-white/70 underline-offset-4 hover:text-kd-gold hover:underline">How to measure</Link>
+            </div>
           </div>
         </Container>
       </section>

@@ -50,14 +50,20 @@ export default async function ContentPage() {
           <p className="mb-6 mt-1 text-sm text-kd-gray">Shown on the Contact page, in the footer and on the WhatsApp button. Leave anything empty to hide it.</p>
           <SectionForm action={saveContact}>
             <div className="grid gap-5 md:grid-cols-2">
-              <Field label="WhatsApp number" hint="With country code, e.g. 233 24 123 4567. Turns on the WhatsApp button across the site.">
+              <Field label="Main telephone (as displayed)">
+                <input name="phone" defaultValue={contact.phone} className="kd-input" placeholder="+233 24 123 4567" />
+              </Field>
+              <Field label="Main WhatsApp number" hint="With country code, e.g. 233 24 123 4567. Turns on the WhatsApp button across the site.">
                 <input name="whatsapp" defaultValue={contact.whatsapp} inputMode="tel" className="kd-input" placeholder="233 24 123 4567" />
               </Field>
-              <Field label="Public email">
-                <input name="email" type="email" defaultValue={contact.email} className="kd-input" placeholder="hello@dixit.com" />
+              <Field label="Second telephone (optional)" hint="e.g. a number abroad. Leave empty to hide.">
+                <input name="phone2" defaultValue={contact.phone2} className="kd-input" placeholder="+1 (347) 000-0000" />
               </Field>
-              <Field label="Telephone (as displayed)">
-                <input name="phone" defaultValue={contact.phone} className="kd-input" placeholder="+233 24 123 4567" />
+              <Field label="Second WhatsApp number (optional)" hint="With two numbers, the WhatsApp button asks visitors which one to message.">
+                <input name="whatsapp2" defaultValue={contact.whatsapp2} inputMode="tel" className="kd-input" placeholder="1 347 000 0000" />
+              </Field>
+              <Field label="Public email">
+                <input name="email" type="email" defaultValue={contact.email} className="kd-input" placeholder="hello@dixitgh.com" />
               </Field>
               <Field label="Instagram handle">
                 <input name="instagram" defaultValue={contact.instagram} className="kd-input" placeholder="dixit.house" />

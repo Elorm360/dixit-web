@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ENQUIRY_SERVICES } from "@/lib/enquiry-status";
+import { type Measurements, measurementRows, parseMeasurements } from "@/lib/measurements";
 
 const SERVICES: readonly string[] = ENQUIRY_SERVICES;
 const CONSULTATION_TYPES = ["Atelier", "Remote"];
@@ -22,7 +23,7 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-async function sendEmail(data: Record<string, string>) {
+async function sendEmail(data: Record<string, string>, measurements: Measurements | null) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.ENQUIRY_EMAIL_TO;
   if (!apiKey || !to) return false;
@@ -31,6 +32,10 @@ async function sendEmail(data: Record<string, string>) {
     .filter((k) => data[k])
     .map((k) => `<tr><td style="padding:6px 16px 6px 0;color:#6d685f;vertical-align:top">${LABELS[k]}</td><td style="padding:6px 0;white-space:pre-wrap">${escapeHtml(data[k])}</td></tr>`)
     .join("");
+  const measured = measurementRows(measurements)
+    .map((r) => `<tr><td style="padding:4px 16px 4px 0;color:#6d685f">${r.number}. ${r.label}</td><td style="padding:4px 0">${escapeHtml(r.value)}</td></tr>`)
+    .join("");
+  const measuredHtml = measured ? `<h3 style="font-weight:normal;margin-top:24px">Measurements</h3><table>${measured}</table>` : "";
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -40,14 +45,14 @@ async function sendEmail(data: Record<string, string>) {
       to: to.split(",").map((s) => s.trim()),
       reply_to: data.email,
       subject: `New enquiry: ${data.service} — ${data.full_name}`,
-      html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#080808"><h2 style="font-weight:normal">New DIXIT enquiry</h2><table>${rows}</table></div>`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#080808"><h2 style="font-weight:normal">New DIXIT enquiry</h2><table>${rows}</table>${measuredHtml}</div>`,
     }),
   });
   if (!res.ok) console.error("Resend failed:", res.status, await res.text());
   return res.ok;
 }
 
-async function saveToSupabase(data: Record<string, string>) {
+async function saveToSupabase(data: Record<string, string>, measurements: Measurements | null) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return false;
@@ -58,7 +63,8 @@ async function saveToSupabase(data: Record<string, string>) {
   const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/consultation_requests`, {
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ ...row, event_date: row.event_date || null }),
+    // Only send the measurements column when there are measurements, so plain enquiries never depend on it.
+    body: JSON.stringify({ ...row, event_date: row.event_date || null, ...(measurements && { measurements }) }),
   });
   if (!res.ok) console.error("Supabase insert failed:", res.status, await res.text());
   return res.ok;
@@ -90,9 +96,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
 
+  const parsed = parseMeasurements(body);
+  if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const measurements = parsed.value;
+
   const [emailed, saved] = await Promise.all([
-    sendEmail(data).catch(() => false),
-    saveToSupabase(data).catch(() => false),
+    sendEmail(data, measurements).catch(() => false),
+    saveToSupabase(data, measurements).catch(() => false),
   ]);
 
   if (!emailed && !saved) {

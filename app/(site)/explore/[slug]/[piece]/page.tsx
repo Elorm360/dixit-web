@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { categoryHref, getCollectionCategory, getGroup } from "@/data/collections";
-import { getSiteContent, whatsappHref } from "@/lib/content";
+import { WhatsAppMenu } from "@/components/ui/whatsapp-menu";
+import { getSiteContent, whatsappLinks } from "@/lib/content";
 import { formatMoney, getVisitorMoney } from "@/lib/currency";
 import { getAllPieces, getPieces } from "@/lib/pieces";
 
@@ -39,7 +40,7 @@ export default async function PiecePage({ params }: Props) {
   const money = await getVisitorMoney();
   const price = formatMoney(piece.price, money);
   const interest = `${piece.name} (${category.name})`;
-  const whatsapp = whatsappHref((await getSiteContent()).contact.whatsapp, `Hello DIXIT, I'm interested in the ${interest} — ${price}.`);
+  const whatsapp = whatsappLinks((await getSiteContent()).contact, `Hello DIXIT, I'm interested in the ${interest} — ${price}.`);
 
   return (
     <main className="bg-kd-cream text-kd-black">
@@ -73,10 +74,10 @@ export default async function PiecePage({ params }: Props) {
               </ul>
             )}
             <div className="mt-8 flex flex-col gap-3">
-              {whatsapp && <Button href={whatsapp}>Order on WhatsApp</Button>}
-              <Button href={`/consultation?interest=${encodeURIComponent(interest)}`} variant={whatsapp ? "outline" : "gold"}>Enquire</Button>
+              <WhatsAppMenu links={whatsapp} label="Order on WhatsApp" fullWidth />
+              <Button href={`/consultation?interest=${encodeURIComponent(interest)}`} variant={whatsapp.length ? "outline" : "gold"}>Enquire</Button>
             </div>
-            <p className="mt-5 text-xs text-kd-gray">Made to measure on request.</p>
+            <p className="mt-5 text-xs text-kd-gray">Made to your measurements. <Link href="/measurements" className="underline underline-offset-4 hover:text-kd-black">How to measure</Link></p>
           </div>
         </div>
 

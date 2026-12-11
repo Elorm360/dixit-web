@@ -1,18 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { WhatsAppMenu } from "@/components/ui/whatsapp-menu";
 import { whatsappHref } from "@/lib/content";
+import { ENQUIRY_SERVICES } from "@/lib/enquiry-status";
+import { MEASUREMENTS, MEASUREMENT_UNITS } from "@/lib/measurements";
 
-const serviceOptions = [
-  "Bespoke",
-  "Womenswear",
-  "Menswear",
-  "Ready to Wear",
-  "Occasion Wear",
-  "Styling",
-  "Other",
-] as const;
+/** A WhatsApp number the visitor can message: label ("Ghana"), number as shown, digits. */
+export type WhatsAppNumber = { label: string; number: string; whatsapp: string };
+
+const serviceOptions = ENQUIRY_SERVICES;
 const consultationOptions = ["Atelier", "Remote"] as const;
 
 type SubmissionState = "idle" | "submitting" | "success" | "error";
@@ -26,15 +24,25 @@ function whatsappSummary(data: Record<string, string>) {
     `Occasion: ${data.occasion}`,
     data.event_date && `Event date: ${data.event_date}`,
     `Consultation: ${data.consultation_type}, ${data.preferred_date} at ${data.preferred_time}`,
+    Object.keys(data).some((k) => k.startsWith("m_") && data[k]) && "My measurements are included in the enquiry.",
   ];
   return lines.filter(Boolean).join("\n");
 }
 
-export function ConsultationForm({ interest = "", minDate, whatsappNumber }: { interest?: string; minDate: string; whatsappNumber: string }) {
+export function ConsultationForm({ interest = "", minDate, whatsappNumbers }: { interest?: string; minDate: string; whatsappNumbers: WhatsAppNumber[] }) {
   const suggestedService = serviceOptions.find((o) => interest.toLowerCase().includes(o.toLowerCase()));
   const [submissionState, setSubmissionState] = useState<SubmissionState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [sent, setSent] = useState<Record<string, string>>({});
+  const measurementsRef = useRef<HTMLDetailsElement>(null);
+
+  // Arriving from the measurement guide (/consultation#measurements): open that section.
+  useEffect(() => {
+    if (window.location.hash === "#measurements" && measurementsRef.current) {
+      measurementsRef.current.open = true;
+      measurementsRef.current.scrollIntoView({ block: "start" });
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,8 +72,9 @@ export function ConsultationForm({ interest = "", minDate, whatsappNumber }: { i
     }
   }
 
-  const successWhatsapp = whatsappHref(whatsappNumber, whatsappSummary(sent));
-  const errorWhatsapp = whatsappHref(whatsappNumber, "Hello DIXIT, I'd like to make an enquiry.");
+  const links = (message: string) => whatsappNumbers.map((n) => ({ label: n.label, number: n.number, href: whatsappHref(n.whatsapp, message)! }));
+  const successWhatsapp = links(whatsappSummary(sent));
+  const errorWhatsapp = whatsappHref(whatsappNumbers[0]?.whatsapp ?? "", "Hello DIXIT, I'd like to make an enquiry.");
 
   if (submissionState === "success") {
     return (
@@ -73,10 +82,10 @@ export function ConsultationForm({ interest = "", minDate, whatsappNumber }: { i
         <p className="text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-kd-gold-dark">Enquiry received</p>
         <h2 className="font-display mt-5 text-4xl font-medium md:text-5xl">Thank you for reaching out.</h2>
         <p className="mt-6 max-w-xl text-sm leading-7 text-kd-gray">Your enquiry has been sent to the DIXIT team. We will be in touch to discuss the next step.</p>
-        {successWhatsapp && (
+        {successWhatsapp.length > 0 && (
           <div className="mt-8">
             <p className="mb-4 text-sm text-kd-gray">Prefer to talk now? Send the same details to us on WhatsApp.</p>
-            <Button href={successWhatsapp}>Continue on WhatsApp</Button>
+            <WhatsAppMenu links={successWhatsapp} label="Continue on WhatsApp" />
           </div>
         )}
         <button type="button" onClick={() => setSubmissionState("idle")} className="mt-8 border-b border-kd-black pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.2em]">Send another enquiry</button>
@@ -133,6 +142,38 @@ export function ConsultationForm({ interest = "", minDate, whatsappNumber }: { i
           <label className="block"><span className="kd-label">Country / location</span><input className="kd-input" name="location" autoComplete="country-name" maxLength={120} required /></label>
         </div>
       </fieldset>
+
+      <details ref={measurementsRef} id="measurements" className="group scroll-mt-28 border border-kd-black/15 bg-kd-white/60">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="font-display block text-2xl md:text-3xl">Add your measurements</span>
+            <span className="mt-1 block text-sm text-kd-gray">Optional. Fill in what you can, or we’ll measure you at the consultation.</span>
+          </span>
+          <span className="text-2xl text-kd-gold-dark transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <div className="border-t border-kd-black/10 px-5 pb-6 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <fieldset className="flex gap-2">
+              <legend className="sr-only">Unit</legend>
+              {MEASUREMENT_UNITS.map((u) => (
+                <label key={u.value} className="cursor-pointer">
+                  <input className="peer sr-only" type="radio" name="measure_unit" value={u.value} defaultChecked={u.value === "in"} />
+                  <span className="flex min-h-10 items-center border border-kd-black/15 px-4 text-xs uppercase tracking-[0.16em] transition-colors peer-checked:border-kd-gold-dark peer-checked:bg-kd-warm-gold peer-focus-visible:outline-2 peer-focus-visible:outline-kd-gold-dark">{u.label}</span>
+                </label>
+              ))}
+            </fieldset>
+            <a href="/measurements" target="_blank" rel="noopener noreferrer" className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] underline underline-offset-4 hover:text-kd-gold-dark">How to measure ↗</a>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
+            {MEASUREMENTS.map((m, i) => (
+              <label key={m.key} className="block">
+                <span className="kd-label">{i + 1}. {m.label}</span>
+                <input className="kd-input" name={`m_${m.key}`} type="number" inputMode="decimal" step="0.1" min="0" max="300" />
+              </label>
+            ))}
+          </div>
+        </div>
+      </details>
 
       <label className="block">
         <span className="font-display text-3xl md:text-4xl">Anything else we should know?</span>
