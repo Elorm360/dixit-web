@@ -20,7 +20,6 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "DIXIT",
     locale: "en_GH",
-    images: [{ url: "/brand/dixit-hero.jpg", alt: "DIXIT editorial look" }],
   },
   twitter: { card: "summary_large_image" },
 };

@@ -42,7 +42,7 @@ export function SiteFooter({ navigation, contact }: { navigation: NavItem[]; con
         </div>
 
         <div className="flex flex-col gap-2 border-t border-white/10 pt-6 text-[0.68rem] uppercase tracking-[0.14em] text-white/35 sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} DIXIT. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} DIXIT. All rights reserved. · <Link href="/privacy" className="hover:text-kd-gold">Privacy</Link></span>
           <span className="normal-case tracking-normal">Prices in local currency are converted daily · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-kd-gold hover:underline">Rates by Exchange Rate API</a></span>
         </div>
       </Container>

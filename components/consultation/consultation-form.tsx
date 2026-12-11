@@ -194,7 +194,7 @@ export function ConsultationForm({ interest = "", minDate, whatsappNumbers }: { 
             {errorWhatsapp && <> <a href={errorWhatsapp} className="underline">Message us on WhatsApp</a>.</>}
           </p>
         )}
-        <p className="mt-4 max-w-lg text-xs leading-6 text-kd-gray">Your details are used only to respond to this enquiry. Please do not include payment information or other sensitive data.</p>
+        <p className="mt-4 max-w-lg text-xs leading-6 text-kd-gray">Your details are used only to respond to this enquiry and make your pieces. Please do not include payment information. <a href="/privacy" className="underline underline-offset-2">Privacy</a></p>
       </div>
     </form>
   );

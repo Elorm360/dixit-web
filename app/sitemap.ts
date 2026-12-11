@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/our-story",
     "/contact",
     "/consultation",
+    "/privacy",
     ...(posts.length ? ["/journal"] : []),
     ...[...new Set([...collectionGroups.map((g) => g.slug), ...collectionCategories.map((c) => c.slug)])].map((s) => `/explore/${s}`),
     ...(await getAllPieces()).map((p) => `/explore/${p.collection}/${p.slug}`),
