@@ -52,13 +52,25 @@ export default async function PiecePage({ params }: Props) {
         </nav>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
-          {/* Phones: swipe through photos. Desktop: stacked. */}
-          <div className="-mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-            {piece.images.map((src, i) => (
-              <div key={src} className={`relative aspect-[3/4] w-[85%] shrink-0 snap-center bg-kd-warm-gold md:w-auto ${i === 0 && piece.images.length % 2 === 1 ? "md:col-span-2" : ""}`}>
-                <Image src={src} alt={`${piece.name}${i ? ` — view ${i + 1}` : ""}`} fill priority={i < 2} sizes="(min-width: 1024px) 60vw, 85vw" className="object-cover object-top" />
-              </div>
-            ))}
+          {/* Phones: swipe through photos. Desktop: stacked. Each photo shows whole, at its own shape,
+              so full-length shots keep the shoes (the collection grid shows the cropped preview). */}
+          <div className="-mx-5 flex snap-x snap-mandatory items-start gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+            {piece.images.map((src, i) => {
+              const lone = i === 0 && piece.images.length % 2 === 1;
+              return (
+                <div key={src} className={`flex w-[85%] shrink-0 snap-center justify-center md:w-auto ${lone ? "md:col-span-2" : ""}`}>
+                  <Image
+                    src={src}
+                    alt={`${piece.name}${i ? ` — view ${i + 1}` : ""}`}
+                    width={1200}
+                    height={1600}
+                    priority={i < 2}
+                    sizes={lone ? "(min-width: 1024px) 50vw, 85vw" : "(min-width: 1024px) 30vw, 85vw"}
+                    className="block h-auto max-h-[85vh] w-full bg-kd-warm-gold object-contain md:w-auto md:max-w-full"
+                  />
+                </div>
+              );
+            })}
           </div>
 
           <div className="lg:sticky lg:top-32 lg:self-start">
