@@ -9,6 +9,7 @@ const links = [
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/insights", label: "Insights" },
   { href: "/admin/pieces", label: "Pieces" },
+  { href: "/admin/referrals", label: "Referrals" },
   { href: "/admin/content", label: "Website content" },
   { href: "/admin/team", label: "Team", superAdminOnly: true },
   { href: "/admin/guide", label: "Getting started" },

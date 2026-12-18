@@ -5,6 +5,9 @@ import { type Enquiry, formatDate, formatDateTime, requireStaff, toDateTimeLocal
 import { EnquiryForm } from "./enquiry-form";
 import { ReplyTemplates } from "./reply-templates";
 import { measurementRows } from "@/lib/measurements";
+import { REFERRED_LEAD, STANDARD_LEAD, formatCedis } from "@/lib/referral";
+import { loadReferrals, todayInAccra } from "@/lib/referrals-admin";
+import { EnquiryReferralForm, RecordOrderForm } from "../../referrals/forms";
 
 export const metadata = { title: "Enquiry" };
 
@@ -18,10 +21,13 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
 
   // Other enquiries from the same client (same email or phone).
   const escapedEmail = e.email.replace(/[\\%_]/g, (c) => `\\${c}`);
-  const [byEmail, byPhone] = await Promise.all([
+  const [byEmail, byPhone, referrals] = await Promise.all([
     supabase.from("consultation_requests").select("id, created_at, service, occasion, status").ilike("email", escapedEmail).neq("id", e.id),
     supabase.from("consultation_requests").select("id, created_at, service, occasion, status").eq("phone", e.phone).neq("id", e.id),
+    loadReferrals(supabase),
   ]);
+  const referralCode = e.referral_code ? referrals.codes.find((c) => c.code === e.referral_code) : undefined;
+  const referralOrders = referrals.earnings.filter((r) => r.enquiry_id === e.id);
   const measured = measurementRows(e.measurements);
   const history = [...new Map([...(byEmail.data ?? []), ...(byPhone.data ?? [])].map((h) => [h.id, h])).values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
@@ -53,6 +59,13 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border border-violet-200 bg-violet-50 px-5 py-4">
           <p className="text-sm text-violet-950"><span className="font-semibold">Consultation booked:</span> {booked} · {e.consultation_type}</p>
           <Link href={`/admin/calendar?month=${toDateTimeLocal(e.consultation_at).slice(0, 7)}`} className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-violet-900">View calendar →</Link>
+        </div>
+      )}
+
+      {referralCode && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border border-kd-gold/50 bg-kd-warm-gold/60 px-5 py-4">
+          <p className="text-sm"><span className="font-semibold">Referred by {referralCode.influencer_name} ({referralCode.code}).</span> Priority: make in {REFERRED_LEAD} instead of {STANDARD_LEAD}.</p>
+          <Link href="/admin/referrals" className="text-[0.6rem] font-semibold uppercase tracking-[0.2em]">Referrals →</Link>
         </div>
       )}
 
@@ -122,6 +135,37 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
             <EnquiryForm id={e.id} status={e.status} notes={e.notes ?? ""} consultationAt={toDateTimeLocal(e.consultation_at)} />
             {e.updated_at && <p className="mt-5 text-xs text-kd-gray">Last updated {formatDate(e.updated_at, true)}</p>}
           </Panel>
+
+          {referrals.ok && (
+            <Panel className="h-fit p-6 md:p-8">
+              <h2 className="font-display mb-1 text-2xl">Referral</h2>
+              {referralCode ? (
+                <>
+                  <p className="mb-5 text-sm text-kd-gray">{referralCode.influencer_name} earns {formatCedis(referralCode.payout_ghs)} each time this client pays for an order.</p>
+                  {referralOrders.length > 0 && (
+                    <ul className="mb-5 divide-y divide-kd-black/10 border-y border-kd-black/10 text-sm">
+                      {referralOrders.map((o) => (
+                        <li key={o.id} className="flex items-center justify-between gap-3 py-2">
+                          <span>{formatDate(o.ordered_on)}{o.order_note && <span className="text-kd-gray"> · {o.order_note}</span>}</span>
+                          <span className={`text-xs ${o.paid_out_at ? "text-emerald-800" : "text-amber-800"}`}>{o.paid_out_at ? "Paid out" : "Owed"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <RecordOrderForm codes={[]} codeId={referralCode.id} enquiryId={e.id} clientName={e.full_name} today={todayInAccra()} />
+                  <div className="mt-6 border-t border-kd-black/10 pt-5">
+                    <p className="kd-label">Wrong code?</p>
+                    <EnquiryReferralForm enquiryId={e.id} current={referralCode.code} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="mb-4 text-sm text-kd-gray">{e.referral_code ? `Code ${e.referral_code} is no longer on the Referrals page.` : "No referral code. If the client gave one on WhatsApp or in person, link it here."}</p>
+                  <EnquiryReferralForm enquiryId={e.id} current={e.referral_code ?? ""} />
+                </>
+              )}
+            </Panel>
+          )}
 
           <Panel className="h-fit">
             <div className="border-b border-kd-black/10 px-6 py-4">

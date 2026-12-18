@@ -17,6 +17,7 @@ const COLUMNS: [keyof Enquiry, string][] = [
   ["preferred_time", "Preferred time"],
   ["details", "Message"],
   ["notes", "Internal notes"],
+  ["referral_code", "Referral code"],
 ];
 
 function cell(value: unknown) {

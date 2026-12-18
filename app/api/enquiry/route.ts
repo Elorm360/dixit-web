@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { ENQUIRY_SERVICES } from "@/lib/enquiry-status";
 import { type Measurements, measurementRows, parseMeasurements } from "@/lib/measurements";
+import { REFERRED_LEAD, normalizeReferralCode } from "@/lib/referral";
+import { isReferralCodeActive } from "@/lib/referral-server";
 
 const SERVICES: readonly string[] = ENQUIRY_SERVICES;
 const CONSULTATION_TYPES = ["Atelier", "Remote"];
@@ -16,7 +18,7 @@ const LABELS: Record<string, string> = {
   service: "Service", interest: "Interested in", occasion: "Occasion / requirement",
   event_date: "Event date", consultation_type: "Consultation", preferred_date: "Preferred date",
   preferred_time: "Preferred time", full_name: "Name", email: "Email", phone: "Phone / WhatsApp",
-  location: "Location", details: "Details",
+  location: "Location", details: "Details", referral_code: "Referral code",
 };
 
 function escapeHtml(s: string) {
@@ -52,7 +54,7 @@ async function sendEmail(data: Record<string, string>, measurements: Measurement
   return res.ok;
 }
 
-async function saveToSupabase(data: Record<string, string>, measurements: Measurements | null) {
+async function saveToSupabase(data: Record<string, string>, measurements: Measurements | null, referralCode: string | null) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return false;
@@ -64,10 +66,17 @@ async function saveToSupabase(data: Record<string, string>, measurements: Measur
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
     // Only send the measurements column when there are measurements, so plain enquiries never depend on it.
-    body: JSON.stringify({ ...row, event_date: row.event_date || null, ...(measurements && { measurements }) }),
+    body: JSON.stringify({ ...row, event_date: row.event_date || null, ...(measurements && { measurements }), ...(referralCode && { referral_code: referralCode }) }),
   });
   if (!res.ok) console.error("Supabase insert failed:", res.status, await res.text());
   return res.ok;
+}
+
+/** The email shows the code with a note; the database column takes the bare code separately. */
+function withoutReferralLabel(data: Record<string, string>) {
+  const { referral_code: _omit, ...rest } = data;
+  void _omit;
+  return rest;
 }
 
 export async function POST(request: Request) {
@@ -100,9 +109,19 @@ export async function POST(request: Request) {
   if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const measurements = parsed.value;
 
+  // Referral codes: only active codes are saved on the enquiry; anything else is kept as a note for staff.
+  const enteredCode = typeof body.referral_code === "string" ? body.referral_code.trim().slice(0, 40) : "";
+  const normalized = normalizeReferralCode(enteredCode);
+  const referralCode = normalized && (await isReferralCodeActive(normalized).catch(() => false)) ? normalized : null;
+  if (referralCode) {
+    data.referral_code = `${referralCode} (referred: make in ${REFERRED_LEAD})`;
+  } else if (enteredCode) {
+    data.details = `${data.details ?? ""}\n\nReferral code entered but not recognised: ${enteredCode}`.trim();
+  }
+
   const [emailed, saved] = await Promise.all([
     sendEmail(data, measurements).catch(() => false),
-    saveToSupabase(data, measurements).catch(() => false),
+    saveToSupabase(withoutReferralLabel(data), measurements, referralCode).catch(() => false),
   ]);
 
   if (!emailed && !saved) {

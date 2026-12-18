@@ -6,6 +6,8 @@ import { WhatsAppMenu } from "@/components/ui/whatsapp-menu";
 import { whatsappHref } from "@/lib/content";
 import { ENQUIRY_SERVICES } from "@/lib/enquiry-status";
 import { MEASUREMENTS, MEASUREMENT_UNITS } from "@/lib/measurements";
+import { REFERRAL_PERK } from "@/lib/referral";
+import { useReferral } from "@/components/referral/use-referral";
 
 /** A WhatsApp number the visitor can message: label ("Ghana"), number as shown, digits. */
 export type WhatsAppNumber = { label: string; number: string; whatsapp: string };
@@ -25,6 +27,7 @@ function whatsappSummary(data: Record<string, string>) {
     data.event_date && `Event date: ${data.event_date}`,
     `Consultation: ${data.consultation_type}, ${data.preferred_date} at ${data.preferred_time}`,
     Object.keys(data).some((k) => k.startsWith("m_") && data[k]) && "My measurements are included in the enquiry.",
+    data.referral_code && `Referral code: ${data.referral_code.toUpperCase()}`,
   ];
   return lines.filter(Boolean).join("\n");
 }
@@ -35,6 +38,7 @@ export function ConsultationForm({ interest = "", minDate, whatsappNumbers }: { 
   const [errorMessage, setErrorMessage] = useState("");
   const [sent, setSent] = useState<Record<string, string>>({});
   const measurementsRef = useRef<HTMLDetailsElement>(null);
+  const referral = useReferral();
 
   // Arriving from the measurement guide (/consultation#measurements): open that section.
   useEffect(() => {
@@ -140,6 +144,11 @@ export function ConsultationForm({ interest = "", minDate, whatsappNumbers }: { 
           <label className="block"><span className="kd-label">Email</span><input className="kd-input" type="email" name="email" autoComplete="email" maxLength={254} required /></label>
           <label className="block"><span className="kd-label">Telephone / WhatsApp</span><input className="kd-input" type="tel" name="phone" autoComplete="tel" maxLength={40} required /></label>
           <label className="block"><span className="kd-label">Country / location</span><input className="kd-input" name="location" autoComplete="country-name" maxLength={120} required /></label>
+          <label className="block md:col-span-2">
+            <span className="kd-label">Referral code (optional)</span>
+            <input key={referral ?? "none"} className="kd-input uppercase placeholder:normal-case sm:max-w-xs" name="referral_code" defaultValue={referral ?? ""} maxLength={20} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="From the person who recommended us" />
+            <span className="mt-2 block text-xs text-kd-gray">Recommended by someone? Enter their code. {REFERRAL_PERK}</span>
+          </label>
         </div>
       </fieldset>
 
