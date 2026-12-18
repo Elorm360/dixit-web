@@ -23,6 +23,8 @@ export type Enquiry = {
   consultation_at?: string | null;
   /** Measurements the client added to the form, if any. */
   measurements?: Measurements | null;
+  /** Influencer code the client came with. Absent until the referral migration is applied. */
+  referral_code?: string | null;
 };
 
 export const STUDIO_TIME_ZONE = "Africa/Accra";

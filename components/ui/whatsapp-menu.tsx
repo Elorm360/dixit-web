@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { WhatsAppLink } from "@/lib/content";
+import { useReferral } from "@/components/referral/use-referral";
+import { withReferral } from "@/lib/referral";
 
 const buttonBase =
   "inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[0.68rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kd-gold";
@@ -25,7 +27,7 @@ export function WhatsAppIcon({ className = "h-7 w-7" }: { className?: string }) 
  * "fab" is the floating round button; "button" matches the site's Button.
  */
 export function WhatsAppMenu({
-  links,
+  links: rawLinks,
   variant = "button",
   label = "WhatsApp",
   tone = "gold",
@@ -43,6 +45,9 @@ export function WhatsAppMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  // A referral code from an influencer's link rides along in the WhatsApp message.
+  const referral = useReferral();
+  const links = rawLinks.map((l) => ({ ...l, href: withReferral(l.href, referral) }));
 
   useEffect(() => {
     if (!open) return;
